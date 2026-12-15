@@ -1,7 +1,7 @@
 # Restart proof: load in one process, exit, then ask in a brand-new process.
 # The second process has no in-memory state; any answer must come from Cognee's on-disk storage.
 # Requires a real LLM key in .env (see .env.example). Run from the repo root.
-param([string]$Python = "C:\Users\PREDATOR\cognee-prep\.venv\Scripts\python.exe")
+param([string]$Python = "python")  # pass your venv python, e.g. -Python .\.venv\Scripts\python.exe
 $ErrorActionPreference = "Continue"  # native stderr (Cognee logs) must not abort the script
 function Run($a) { & $Python agent.py @a 2>$null; if ($LASTEXITCODE -ne 0) { Write-Error "agent.py $a failed (exit $LASTEXITCODE)"; exit 1 } }
 if (-not (Test-Path .env)) { Write-Error "No .env found - copy .env.example to .env and add your key. Refusing to fake the proof."; exit 1 }
