@@ -22,6 +22,10 @@ try:
 except ImportError:  # python-dotenv ships with cognee; this is just a guard
     pass
 
+# Pin storage inside the project BEFORE cognee is imported (it reads these at import time).
+os.environ.setdefault("SYSTEM_ROOT_DIRECTORY", str(ROOT / ".cognee_system"))
+os.environ.setdefault("DATA_ROOT_DIRECTORY", str(ROOT / ".data_storage"))
+
 import cognee  # noqa: E402
 from cognee import SearchType  # noqa: E402
 
