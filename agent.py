@@ -2,6 +2,7 @@
 
   python agent.py load                      remember data/*.md in Cognee
   python agent.py ask "<order situation>"   recall from Cognee, then decide ALLOW / HOLD
+  python agent.py recall "<question>"       any question about company memory (customers, meetings, decisions...)
   python agent.py why "<question>"          how was the app built? answers from build-history checkpoints
   python agent.py forget                    delete the tenant's memory
 
@@ -71,6 +72,29 @@ async def why(tenant: str, question: str) -> tuple[str, list[str]]:
     return out.answer, ids
 
 
+RECALL_PROMPT = (
+    "You answer questions about the company using ONLY the company memory provided. "
+    "If the memory does not contain the answer, say you do not know. Do not use outside knowledge."
+)
+
+
+class MemoryAnswer(BaseModel):
+    answer: str
+
+
+async def answer_from_memory(tenant: str, question: str) -> tuple[str, list[str]]:
+    memory = await brain.recall(tenant, question)
+    if not memory["texts"]:
+        raise SystemExit("No memory recalled from Cognee. Run `python agent.py load` first.")
+    from cognee.infrastructure.llm.LLMGateway import LLMGateway
+
+    prompt = "COMPANY MEMORY:\n" + "\n---\n".join(memory["texts"]) + f"\n\nQUESTION:\n{question}"
+    out = await LLMGateway.acreate_structured_output(
+        text_input=prompt, system_prompt=RECALL_PROMPT, response_model=MemoryAnswer
+    )
+    return out.answer, memory["sources"]
+
+
 async def ask(tenant: str, situation: str) -> tuple[Decision, dict]:
     memory = await brain.recall(tenant, situation)
     if not memory["texts"]:
@@ -109,7 +133,7 @@ def write_ticket(decision: Decision, situation: str, sources: list[str]) -> str:
 
 async def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("command", choices=["load", "ask", "why", "forget"])
+    p.add_argument("command", choices=["load", "ask", "recall", "why", "forget"])
     p.add_argument("situation", nargs="?", help="order situation (for `ask`) or question (for `why`)")
     p.add_argument("--tenant", default="demo")
     p.add_argument("--dev-lexical", action="store_true", help="DEV ONLY: keyword recall, no LLM")
@@ -122,6 +146,12 @@ async def main() -> None:
     elif a.command == "forget":
         done = await brain.forget(a.tenant)
         print(f"Forgot dataset(s): {', '.join(done)}")
+    elif a.command == "recall":
+        if not a.situation:
+            p.error("`recall` needs a question")
+        answer, sources = await answer_from_memory(a.tenant, a.situation)
+        print(f"Answer: {answer}")
+        print("Memory sources:", ", ".join(sources) or "(none)")
     elif a.command == "why":
         if not a.situation:
             p.error("`why` needs a question")
