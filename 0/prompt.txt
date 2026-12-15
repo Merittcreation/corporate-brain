@@ -1,0 +1,33 @@
+<task-notification>
+<task-id>b4u8p1287</task-id>
+<tool-use-id>toolu_01E43rwik12gAHr3Uqbpv5cB</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\b4u8p1287.output</output-file>
+<status>completed</status>
+<summary>Monitor "wait for regression to finish" stream ended</summary>
+<event>finished</event>
+If this event is something the user would act on now, send a PushNotification. Routine or benign output doesn't need one.
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b8ibprfa1</task-id>
+<tool-use-id>toolu_017VKcUmrSdYg1FS8wZXKcy3</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\b8ibprfa1.output</output-file>
+<status>completed</status>
+<summary>Monitor "wait for regression run" stream ended</summary>
+<event>finished</event>
+If this event is something the user would act on now, send a PushNotification. Routine or benign output doesn't need one.
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b39bpbc4h</task-id>
+<tool-use-id>toolu_01BftdwnNmrbJS7Kc56ERSuQ</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\b39bpbc4h.output</output-file>
+<status>completed</status>
+<summary>Monitor "wait for regression run" stream ended</summary>
+<event>finished</event>
+If this event is something the user would act on now, send a PushNotification. Routine or benign output doesn't need one.
+</task-notification>
