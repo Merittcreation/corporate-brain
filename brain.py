@@ -48,9 +48,16 @@ def dataset_name(tenant: str, kind: str = "docs") -> str:
     return f"{safe}_{kind}"
 
 
-async def load(tenant: str, data_dir: Path = DATA_DIR) -> list[str]:
+def tenant_data_dir(tenant: str) -> Path:
+    """data/<tenant>/ if it exists (e.g. data/tours), else data/ (the default demo tenant)."""
+    own = DATA_DIR / re.sub(r"[^a-zA-Z0-9_]", "_", tenant)
+    return own if own.is_dir() else DATA_DIR
+
+
+async def load(tenant: str, data_dir: Path | None = None) -> list[str]:
     """Remember every file in data/. checkpoint_*.md go to the tenant's checkpoints dataset,
     everything else to its docs dataset. Returns the file names loaded."""
+    data_dir = data_dir or tenant_data_dir(tenant)
     loaded = []
     for path in sorted(data_dir.glob("*.md")):
         kind = "checkpoints" if path.name.startswith("checkpoint_") else "docs"
@@ -105,3 +112,18 @@ async def forget(tenant: str) -> dict:
         except Exception as e:  # dataset may not exist yet
             print(f"(skip {dataset_name(tenant, kind)}: {type(e).__name__})")
     return done
+
+
+MEMORY_TYPES = ("relationship", "feedback", "goal", "decision", "episodic", "procedural", "semantic")
+
+
+async def add_note(tenant: str, text: str, mtype: str) -> str:
+    """Remember one new note (typed) into the tenant's docs dataset. Returns the note's source name."""
+    if mtype not in MEMORY_TYPES:
+        raise ValueError(f"memory type must be one of {', '.join(MEMORY_TYPES)}")
+    from datetime import datetime, timezone
+
+    name = f"note_{mtype}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')}.md"
+    body = f"Source: {name}\n\nMemory type: {mtype.capitalize()} Memory\n\n{text.strip()}\n"
+    await cognee.remember(body, dataset_name=dataset_name(tenant))
+    return name

@@ -2,7 +2,7 @@
 
   python web.py            then open http://127.0.0.1:8000
 
-Three forms: order check (agent.ask), company-memory questions (agent.answer_from_memory), build history (agent.why).
+Forms: order check (ask), company-memory questions (recall), relationship / feedback / goal memory.
 All answers come from Cognee via agent.py; this file holds no company rules or answers.
 It only listens on 127.0.0.1.
 """
@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import agent
 
-TENANT = "demo"
+TENANTS = {"demo": "Prayer-card photo shop", "tours": "Sabai Journeys (tour company)"}
 LOOP = asyncio.new_event_loop()  # one loop for every request, so Cognee's connections are reused
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -29,22 +29,30 @@ pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
 .HOLD{color:#b00020;font-weight:700}.ALLOW{color:#0a7d2c;font-weight:700}
 </style></head><body>
 <h1>Corporate Brain</h1>
-<p class="sub">Company memory in Cognee. Fictional data only.</p>
+<p class="sub">Company memory in Cognee. Fictional data only.
+Demo company: <select id="tenant" onchange="document.querySelectorAll('pre').forEach(p=>p.textContent='')">
+<option value="demo">Prayer-card photo shop</option><option value="tours">Sabai Journeys (tour company)</option></select></p>
 <section><h2>Order check</h2>
 <textarea id="q1" rows="3">Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?</textarea>
 <button onclick="go('ask','q1','o1')">Ask</button><pre id="o1"></pre></section>
 <section><h2>Ask company memory</h2>
 <textarea id="q3" rows="2">What does Malee prefer, and what happened in her earlier order?</textarea>
 <button onclick="go('recall','q3','o3')">Recall</button><pre id="o3"></pre></section>
-<section><h2>How was this app built?</h2>
-<textarea id="q2" rows="2">Why did we pin Cognee storage inside the project?</textarea>
-<button onclick="go('why','q2','o2')">Why</button><pre id="o2"></pre></section>
+<section><h2>Relationship memory</h2>
+<textarea id="q4" rows="1">Malee</textarea>
+<button onclick="go('relations','q4','o4')">Show connections</button><pre id="o4"></pre></section>
+<section><h2>Feedback memory</h2>
+<textarea id="q5" rows="2">Correction: customers who are told the reason for a hold prefer a message within one hour.</textarea>
+<button onclick="go('feedback','q5','o5')">Save feedback</button><pre id="o5"></pre></section>
+<section><h2>Goal memory</h2>
+<textarea id="q6" rows="1">December</textarea>
+<button onclick="go('goals','q6','o6')">Show goals</button><pre id="o6"></pre></section>
 <script>
 async function go(kind,qid,oid){
   const o=document.getElementById(oid); o.textContent='Thinking... (can take 30-60 s)';
   try{
     const r=await fetch('/api/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text:document.getElementById(qid).value})});
+      body:JSON.stringify({text:document.getElementById(qid).value,tenant:document.getElementById('tenant').value})});
     const d=await r.json();
     if(d.error){o.textContent='Error: '+d.error;return;}
     if(kind==='ask'){
@@ -52,30 +60,41 @@ async function go(kind,qid,oid){
       const h=document.createElement('div');h.className=d.decision;h.textContent=d.decision;o.appendChild(h);
       o.appendChild(document.createTextNode('\\n'+d.reason+'\\n\\nMemory sources: '+(d.sources.join(', ')||'(none)')+
         (d.ticket?'\\nReview ticket: '+d.ticket:'')));
-    } else if(kind==='recall'){
+    } else if(kind==='feedback'){
+      o.textContent='Saved to memory as '+d.saved+'. Ask the Recall box about it.';
+    } else if(kind==='recall'||kind==='relations'||kind==='goals'){
       o.textContent=d.answer+'\\n\\nMemory sources: '+(d.sources.join(', ')||'(none)');
-    } else {
-      o.textContent=d.answer+'\\n\\nCheckpoint IDs: '+(d.checkpoint_ids.join(', ')||'(none)');
     }
   }catch(e){o.textContent='Error: '+e;}
 }
 </script></body></html>"""
 
 
-def run_ask(text: str) -> dict:
-    decision, mem = LOOP.run_until_complete(agent.ask(TENANT, text))
+def run_ask(text: str, tenant: str) -> dict:
+    decision, mem = LOOP.run_until_complete(agent.ask(tenant, text))
     ticket = agent.write_ticket(decision, text, mem["sources"]) if decision.decision == "HOLD" else ""
     return {"decision": decision.decision, "reason": decision.reason, "sources": mem["sources"], "ticket": ticket}
 
 
-def run_recall(text: str) -> dict:
-    answer, sources = LOOP.run_until_complete(agent.answer_from_memory(TENANT, text))
+def run_recall(text: str, tenant: str) -> dict:
+    answer, sources = LOOP.run_until_complete(agent.answer_from_memory(tenant, text))
     return {"answer": answer, "sources": sources}
 
 
-def run_why(text: str) -> dict:
-    answer, ids = LOOP.run_until_complete(agent.why(TENANT, text))
-    return {"answer": answer, "checkpoint_ids": ids}
+def run_relations(text: str, tenant: str) -> dict:
+    answer, sources = LOOP.run_until_complete(agent.relations(tenant, text))
+    return {"answer": answer, "sources": sources}
+
+
+def run_goals(text: str, tenant: str) -> dict:
+    answer, sources = LOOP.run_until_complete(agent.goals(tenant, text))
+    return {"answer": answer, "sources": sources}
+
+
+def run_feedback(text: str, tenant: str) -> dict:
+    import brain
+
+    return {"saved": LOOP.run_until_complete(brain.add_note(tenant, text, "feedback"))}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -93,16 +112,20 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, b"not found", "text/plain")
 
     def do_POST(self) -> None:
-        handlers = {"/api/ask": run_ask, "/api/why": run_why, "/api/recall": run_recall}
+        handlers = {"/api/ask": run_ask, "/api/recall": run_recall, "/api/relations": run_relations,
+                    "/api/goals": run_goals, "/api/feedback": run_feedback}
         fn = handlers.get(self.path)
         if not fn:
             return self._send(404, b"not found", "text/plain")
         try:
             n = int(self.headers.get("Content-Length", 0))
-            text = json.loads(self.rfile.read(n) or b"{}").get("text", "").strip()
+            body = json.loads(self.rfile.read(n) or b"{}")
+            text, tenant = body.get("text", "").strip(), body.get("tenant", "demo")
             if not text:
                 raise ValueError("empty question")
-            out = fn(text)
+            if tenant not in TENANTS:
+                raise ValueError("unknown demo company")
+            out = fn(text, tenant)
         except SystemExit as e:  # agent.py exits with a message when memory is empty
             out = {"error": str(e)}
         except Exception as e:  # shown to the local user; no secrets are in exception text we raise

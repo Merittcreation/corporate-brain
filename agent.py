@@ -3,6 +3,10 @@
   python agent.py load                      remember data/*.md in Cognee
   python agent.py ask "<order situation>"   recall from Cognee, then decide ALLOW / HOLD
   python agent.py recall "<question>"       any question about company memory (customers, meetings, decisions...)
+  python agent.py relations "<name>"        Relationship Memory: how a customer/employee/product/event connects
+  python agent.py feedback "<correction>"   Feedback Memory: store a correction/result; later answers use it
+  python agent.py goals ["<focus>"]         Goal Memory: company goals and what supports or conflicts with them
+  python agent.py remember --type T "<text>"  store a typed note (relationship|feedback|goal|decision|...)
   python agent.py why "<question>"          how was the app built? answers from build-history checkpoints
   python agent.py forget                    delete the tenant's memory
 
@@ -82,7 +86,7 @@ class MemoryAnswer(BaseModel):
     answer: str
 
 
-async def answer_from_memory(tenant: str, question: str) -> tuple[str, list[str]]:
+async def answer_from_memory(tenant: str, question: str, system_prompt: str = RECALL_PROMPT) -> tuple[str, list[str]]:
     memory = await brain.recall(tenant, question)
     if not memory["texts"]:
         raise SystemExit("No memory recalled from Cognee. Run `python agent.py load` first.")
@@ -90,9 +94,31 @@ async def answer_from_memory(tenant: str, question: str) -> tuple[str, list[str]
 
     prompt = "COMPANY MEMORY:\n" + "\n---\n".join(memory["texts"]) + f"\n\nQUESTION:\n{question}"
     out = await LLMGateway.acreate_structured_output(
-        text_input=prompt, system_prompt=RECALL_PROMPT, response_model=MemoryAnswer
+        text_input=prompt, system_prompt=system_prompt, response_model=MemoryAnswer
     )
     return out.answer, memory["sources"]
+
+
+RELATIONS_PROMPT = (
+    "From ONLY the company memory provided, list how the given person, product, employee or event "
+    "is connected to other customers, employees, products and events, one connection per line, "
+    "each with what the memory says about it. If the memory shows no connections, say so."
+)
+GOALS_PROMPT = (
+    "From ONLY the company memory provided, state the company's goals, vision and intentions, who owns "
+    "each, and which recorded decisions, events or feedback support or conflict with them. "
+    "If the memory records no goals, say so."
+)
+
+
+async def relations(tenant: str, entity: str) -> tuple[str, list[str]]:
+    """Relationship Memory: how an entity connects to others (uses Cognee's graph context)."""
+    return await answer_from_memory(tenant, f"Everything connected to: {entity}", RELATIONS_PROMPT)
+
+
+async def goals(tenant: str, focus: str = "") -> tuple[str, list[str]]:
+    """Goal Memory: company goals and what supports or conflicts with them."""
+    return await answer_from_memory(tenant, f"company goals vision intentions {focus}".strip(), GOALS_PROMPT)
 
 
 async def ask(tenant: str, situation: str) -> tuple[Decision, dict]:
@@ -133,9 +159,10 @@ def write_ticket(decision: Decision, situation: str, sources: list[str]) -> str:
 
 async def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("command", choices=["load", "ask", "recall", "why", "forget"])
+    p.add_argument("command", choices=["load", "ask", "recall", "relations", "feedback", "goals", "remember", "why", "forget"])
     p.add_argument("situation", nargs="?", help="order situation (for `ask`) or question (for `why`)")
     p.add_argument("--tenant", default="demo")
+    p.add_argument("--type", default="semantic", choices=brain.MEMORY_TYPES, help="memory type for `remember`")
     p.add_argument("--dev-lexical", action="store_true", help="DEV ONLY: keyword recall, no LLM")
     a = p.parse_args()
 
@@ -146,6 +173,20 @@ async def main() -> None:
     elif a.command == "forget":
         done = await brain.forget(a.tenant)
         print(f"Forgot dataset(s): {', '.join(done)}")
+    elif a.command in ("relations", "feedback", "goals", "remember"):
+        if a.command == "goals":
+            answer, sources = await goals(a.tenant, a.situation or "")
+        else:
+            if not a.situation:
+                p.error(f"`{a.command}` needs text")
+            if a.command == "relations":
+                answer, sources = await relations(a.tenant, a.situation)
+            else:
+                mtype = "feedback" if a.command == "feedback" else a.type
+                print("Remembered as", await brain.add_note(a.tenant, a.situation, mtype))
+                return
+        print(f"Answer: {answer}")
+        print("Memory sources:", ", ".join(sources) or "(none)")
     elif a.command == "recall":
         if not a.situation:
             p.error("`recall` needs a question")
