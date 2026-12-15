@@ -172,7 +172,7 @@ async function go(kind,qid,oid){
     } else if(kind==='recall'||kind==='relations'||kind==='goals'){
       o.textContent=d.answer+'\\n\\nMemory sources: '+(d.sources.join(', ')||'(none)');
     }
-  }catch(e){o.textContent='Error: '+e;}
+  }catch(e){o.textContent=(String(e).includes('fetch')?'Cannot reach the local server - is web.py still running? Start it again with: python web.py':'Error: '+e);}
 }
 </script></body></html>"""
 
