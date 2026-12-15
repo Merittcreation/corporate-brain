@@ -1,0 +1,60 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XS2ND7MY04AT8QSYE2MH86",
+  "session_id": "9ca6f180-2289-4016-b7b8-e41584c59265",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T21:17:33.0623028Z",
+  "branch": "self-explaining",
+  "checkpoints_count": 8,
+  "save_step_count": 4,
+  "files_touched": [
+    "README.md",
+    "brain.py",
+    "data/incident_001.md",
+    "data/sop_004.md",
+    "data/tours/customer_nattaya.md",
+    "data/tours/customer_somchai_corporate.md",
+    "data/tours/employee_nok_successor.md",
+    "data/tours/feedback_post_trip_survey.md",
+    "data/tours/product_chiang_mai_spring.md",
+    "data/tours/supplier_osaka_hotel.md",
+    "web.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "aaa964426605",
+  "checkpoint_transcript_start": 886,
+  "transcript_lines_at_start": 886,
+  "compact_transcript_start": 134,
+  "token_usage": {
+    "input_tokens": 64,
+    "cache_creation_tokens": 36965,
+    "cache_read_tokens": 7413809,
+    "output_tokens": 20816,
+    "api_call_count": 32
+  },
+  "session_token_usage": {
+    "input_tokens": 226,
+    "cache_creation_tokens": 179387,
+    "cache_read_tokens": 20062367,
+    "output_tokens": 74223,
+    "api_call_count": 113
+  },
+  "redaction": {
+    "replacements": 194,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 169,
+      "key_context": 21,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 28
+  }
+}

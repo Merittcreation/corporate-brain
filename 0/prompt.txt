@@ -1,0 +1,51 @@
+Open PR
+
+---
+
+กดแล้ว
+
+---
+
+เปิดเว็บอีกที
+
+---
+
+สร้างข้อมูลหลอกๆเป็น demo มาหน่อย
+
+---
+
+ควรมีหน้าที่โชว์ทุกอย่างว่ามี memory อะไรบ้างนอกจากให้ search อย่างเดียว
+
+---
+
+ทดสอบเลย
+
+---
+
+<task-notification>
+<task-id>bolrg4hvj</task-id>
+<tool-use-id>toolu_01MWPQqFxzfHN16JbaPVnski</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\bolrg4hvj.output</output-file>
+<status>completed</status>
+<summary>Background command "taskkill //F //FI "IMAGENAME eq python.exe" &gt;/dev/null 2&gt;&amp;1; cd data/tours &amp;&amp;
+cat &gt; customer_somchai_corporate.md &lt;&lt;'E'
+# Customer Profile: Somchai Techno Co. (fictional corporate group)
+Memory type: Relationship Memory / Episodic Memory
+
+- Contact person: Khun Somchai, HR manager of Somchai Techno Co. He books incentive trips for 25 staff each year.
+- In Jan 2026 the company took the Japan Autumn Tour sample itinerary for its staff trip; guide Arm led it and Ploy handled tic
+
+... [4634 characters truncated] ...
+
+$PY agent.py $a "$b" --tenant tours; done) &gt; $S/tours3.raw 2&gt;&amp;1; sed 's/\x1b\[[0-9;]*m//g' $S/tours3.raw | grep -vE "^\s*$|\[(info|warning|debug|error)|setup plugin|Context impl|Will assume|migrations|Using database" | cut -c1-1200 &gt; $S/tours3.out; echo done &gt;&gt; $S/tours3.out" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bai9utir0</task-id>
+<tool-use-id>toolu_017XHBr5KXD2S3ZUrp9nX76E</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\bai9utir0.output</output-file>
+<status>completed</status>
+<summary>Background command "Set-Location D:\corporate-brain; .\restart_proof.ps1 *&gt; C:\Users\PREDATOR\AppData\Local\Temp\claude\s\915938094023\scratchpad\proof4.out; "EXIT=$LASTEXITCODE" | Add-Content C:\Users\PREDATOR\AppData\Local\Temp\claude\s\915938094023\scratchpad\proof4.out" completed (exit code 0)</summary>
+</task-notification>
