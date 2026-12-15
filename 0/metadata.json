@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XKMMWX66ZVZ7ZCZTY6YYYG",
+  "session_id": "ac0a4b18-4efb-4919-8be0-4dc282a24827",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T19:42:32.393191Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".gitignore",
+    "data/incident_001.md",
+    "data/sop_004.md",
+    "list_sources.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "7e0d63b88408",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 52164,
+    "cache_read_tokens": 327307,
+    "output_tokens": 1087,
+    "api_call_count": 4
+  },
+  "session_token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 52164,
+    "cache_read_tokens": 327307,
+    "output_tokens": 1087,
+    "api_call_count": 4
+  },
+  "redaction": {
+    "replacements": 3,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 1,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

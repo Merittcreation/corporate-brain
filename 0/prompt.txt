@@ -1,0 +1,18 @@
+Background (from the session that started this one):
+Hackathon project "Corporate Brain" (Cognee graph memory + Entire checkpoints, Track 5 Company Brain). This repo is a PUBLIC GitHub repo mirrored on Entire; `entire enable` for Claude Code is already done, so this session's edits are tracked. Checkpoints include prompts/transcripts and are public: use only fictional sample data, never real business data, API keys or .env contents.
+
+Task:
+Goal: produce the first Entire checkpoint in `C:\Users\PREDATOR\projects\corporate-brain` (a git repo with one initial commit and README.md; `.entire/` and `.claude/` are new and uncommitted, created by `entire enable`).
+
+Steps:
+1. Copy the two fictional sample files from `C:\Users\PREDATOR\corporate-brain-staging\data\` (`incident_001.md`, `sop_004.md`) into `data/` in this repo.
+2. Make one small code change: add `memory_app.py` skeleton or a tiny `list_sources.py` that prints the title (first heading line) of each file in `data/`. Do not add Cognee calls or an API key yet. Add a `.gitignore` containing `.env`, `.venv/`, `__pycache__/`, and the local cognee storage folders.
+3. Run the script once to confirm it works.
+4. Commit everything including `.entire/` and `.claude/settings.json` with a clear message.
+5. Run `entire checkpoint list` and `entire checkpoint explain <id> --full`; check the transcript contains no secrets or personal data.
+6. Only if that review is clean, `git push origin main`. If push asks for credentials or fails, stop and report the exact error; do not work around it.
+7. Report the checkpoint ID and the output of `entire status`.
+
+Entire CLI is at `C:\Users\PREDATOR\.local\bin\entire.exe` (use full path if `entire` is not on PATH). Do not create a `.env`, do not install packages, and do not touch folders outside this repo except reading the staging data.
+
+Shared notes folder for this group of sessions (outside the repo; read siblings' notes there, leave hand-over notes or large findings there instead of pasting them into messages): C:\Users\PREDATOR\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_75f8e797-7e1f-447c-a8f4-a9eca2fe236f
