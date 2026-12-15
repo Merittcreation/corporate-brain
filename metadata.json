@@ -1,0 +1,52 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XQDXAASAZ7SPBKW5PETJFN",
+  "strategy": "manual-commit",
+  "branch": "self-explaining",
+  "checkpoints_count": 7,
+  "files_touched": [
+    "agent.py",
+    "brain.py",
+    "data/tours/campaign_results_2026.md",
+    "data/tours/customer_nattaya.md",
+    "data/tours/decision_name_check_policy.md",
+    "data/tours/employee_arm.md",
+    "data/tours/handover_ploy_leaving.md",
+    "data/tours/incident_101.md",
+    "data/tours/meeting_2026_12_05_weekly.md",
+    "data/tours/product_launches.md",
+    "data/tours/sales_notes_packages.md",
+    "data/tours/sop_210.md",
+    "web.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 52,
+    "cache_creation_tokens": 33929,
+    "cache_read_tokens": 4914827,
+    "output_tokens": 21991,
+    "api_call_count": 26
+  },
+  "redaction": {
+    "replacements": 131,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 112,
+      "key_context": 15,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

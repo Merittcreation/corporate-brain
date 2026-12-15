@@ -1,0 +1,73 @@
+How was this app built? ถามทำไม
+
+---
+
+ไม่ควรมีนะ ประหลาด เปลี่ยนเป็น function อื่นแทน
+
+---
+
+เพิ่ม fundtion
+
+Relationship Memory	ความสัมพันธ์ระหว่างลูกค้า พนักงาน สินค้า และเหตุการณ์
+Feedback Memory	คำแก้ไข ผลลัพธ์ และความคิดเห็น
+Goal Memory	เป้าหมาย วิสัยทัศน์ และความตั้งใจขององค์กร
+
+---
+
+<task-notification>
+<task-id>bafupkyt6</task-id>
+<tool-use-id>toolu_01MDsxeNqB5wtuWW1WDB1D8K</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\bafupkyt6.output</output-file>
+<status>completed</status>
+<summary>Background command "Set-Location D:\corporate-brain; .\restart_proof.ps1 *&gt; C:\Users\PREDATOR\AppData\Local\Temp\claude\s\915938094023\scratchpad\proof2.out; "EXIT=$LASTEXITCODE" | Add-Content C:\Users\PREDATOR\AppData\Local\Temp\claude\s\915938094023\scratchpad\proof2.out" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+เพิ่มเอกสารเลย ทำเป็น Demo สมมุติเป็นบริษัททัวร์ท่องเที่ยว
+
+---
+
+<task-notification>
+<task-id>b4dcia1y6</task-id>
+<tool-use-id>toolu_01VvKdKUGeUj6msime6546AE</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\b4dcia1y6.output</output-file>
+<status>completed</status>
+<summary>Background command "cd /d/corporate-brain; PY=/c/Users/PREDATOR/cognee-prep/.venv/Scripts/python.exe; S=/c/Users/PREDATOR/AppData/Local/Temp/claude/s/915938094023/scratchpad
+(for c in 'load|' 'ask|Booking B-3001: traveller name is Nattaya Wong, passport scan reads Nattaya Wong, valid until 2030. Issue the flight ticket?' 'ask|Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?' 'recall|What did the 5 Dec weekly meeting agree, and who owns eac
+
+... [279 characters truncated] ...
+
+"Who is Nattaya and what is the Japan Autumn Tour?") &gt; $S/tours.raw 2&gt;&amp;1; sed 's/\x1b\[[0-9;]*m//g' $S/tours.raw | grep -E "^#####|^Answer|^Decision|^Memory sources|^Remembered|^Datasets|^Reason|^Review|Error|Traceback" | cut -c1-700 &gt; $S/tours.out; echo done &gt;&gt; $S/tours.out" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+ตอบโจทย์ การใช้งานรึยัง
+เช่นตัวอย่างนี้
+
+<pasted_content id="aaab">
+| สถานการณ์ | AI ทั่วไป | Corporate Brain |
+|---|---|---|
+| พนักงานลาออก | สูญเสียบริบทการทำงาน | เรียกคืนความรู้ที่พนักงานเคยถ่ายทอดไว้ |
+| ยอดขายลดลง | แนะนำวิธีเพิ่มยอดขายทั่วไป | วิเคราะห์ร่วมกับแคมเปญและผลลัพธ์ในอดีต |
+| พนักงานทำงานผิด | แนะนำวิธีแก้ไข | ตรวจสอบว่าเคยเกิดเหตุการณ์คล้ายกันหรือไม่ |
+| เปิดตัวสินค้าใหม่ | เสนอไอเดียทั่วไป | เรียนรู้จากสินค้าที่เคยสำเร็จและล้มเหลว |
+| ลูกค้าเก่ากลับมา | ต้องสอบถามข้อมูลใหม่ | จดจำประวัติและความต้องการเดิม |
+| เปลี่ยน CEO | ต้องศึกษาบริษัทใหม่ | เข้าถึงประวัติและเหตุผลในการตัดสินใจ |
+| AI Agent ตัวใหม่ | ต้องป้อนบริบทใหม่ | เข้าถึงความทรงจำขององค์กรตามสิทธิ์ที่ได้รับ |
+</pasted_content id="aaab">
+
+---
+
+ทำเพิ่มทั้ง 3 ข้อเลย
+
+---
+
+<task-notification>
+<task-id>be4zigchx</task-id>
+<tool-use-id>toolu_01Rm3hsezC8Kqk7dEwm2qfS7</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\be4zigchx.output</output-file>
+<status>completed</status>
+<summary>Background command "Set-Location D:\corporate-brain; .\restart_proof.ps1 *&gt; C:\Users\PREDATOR\AppData\Local\Temp\claude\s\915938094023\scratchpad\proof3.out; "EXIT=$LASTEXITCODE" | Add-Content C:\Users\PREDATOR\AppData\Local\Temp\claude\s\915938094023\scratchpad\proof3.out" completed (exit code 0)</summary>
+</task-notification>
