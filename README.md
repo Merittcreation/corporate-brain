@@ -49,7 +49,7 @@ Note: if you change the embedding model, delete `.cognee_system/` and `.data_sto
 - `load` remembered `incident_001.md` and `sop_004.md` into dataset `demo_docs`.
 - Buyer Malee / card Somsri -> **HOLD**, sources incident_001.md + sop_004.md, ticket JSON written (title/description produced by the LLM from the recalled SOP).
 - Buyer Malee / card Malee -> **ALLOW**, same sources, no ticket.
-- Restart proof: see the result recorded in the commit/checkpoint for `restart_proof.ps1`.
+- Restart proof (`restart_proof.ps1`) **passed**: forget, load, process exits; two brand-new processes then answered HOLD (with ticket) and ALLOW from Cognee's on-disk storage alone.
 
 **Not done:** real ticketing integration (tickets are local JSON), a UI, automatic re-ingest of changed files
 (`forget` then `load`), automated tests, auth beyond Cognee defaults, only two sample documents.
