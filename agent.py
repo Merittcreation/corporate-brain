@@ -1,0 +1,115 @@
+"""Corporate Brain CLI.
+
+  python agent.py load                      remember data/*.md in Cognee
+  python agent.py ask "<order situation>"   recall from Cognee, then decide ALLOW / HOLD
+  python agent.py forget                    delete the tenant's memory
+
+Add --tenant NAME (default "demo") to use another tenant's isolated dataset.
+Add --dev-lexical to `ask` for DEV-ONLY plumbing tests (keyword recall, NO LLM, no decision).
+
+The decision is made by the LLM from the recalled Cognee text ONLY. No company rule
+lives in this file: if Cognee has no relevant memory, the agent must say so.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import re
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import BaseModel
+
+import brain  # loads .env, configures Cognee storage
+from brain import ROOT
+
+TICKETS_DIR = ROOT / "tickets"
+
+# The prompt carries NO company knowledge; it only says where the rules come from.
+SYSTEM_PROMPT = (
+    "You are an operations agent. Decide what to do about the order situation using ONLY "
+    "the company memory provided. If the memory does not cover the situation, say so and "
+    "choose HOLD. Do not use outside knowledge. Reply with a decision (ALLOW or HOLD), a "
+    "short reason grounded in the memory, and, if HOLD, a review-ticket title and a "
+    "description, both taken from what the memory says to do when holding."
+)
+
+
+class Decision(BaseModel):
+    decision: Literal["ALLOW", "HOLD"]
+    reason: str
+    ticket_title: str = ""  # filled from the recalled procedure when HOLD
+    ticket_description: str = ""
+
+
+async def ask(tenant: str, situation: str) -> tuple[Decision, dict]:
+    memory = await brain.recall(tenant, situation)
+    if not memory["texts"]:
+        raise SystemExit("No memory recalled from Cognee. Run `python agent.py load` first.")
+    from cognee.infrastructure.llm.LLMGateway import LLMGateway
+
+    prompt = "COMPANY MEMORY:\n" + "\n---\n".join(memory["texts"]) + f"\n\nORDER SITUATION:\n{situation}"
+    decision = await LLMGateway.acreate_structured_output(
+        text_input=prompt, system_prompt=SYSTEM_PROMPT, response_model=Decision
+    )
+    return decision, memory
+
+
+def write_ticket(decision: Decision, situation: str, sources: list[str]) -> str:
+    TICKETS_DIR.mkdir(exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    path = TICKETS_DIR / f"ticket_{stamp}.json"
+    path.write_text(
+        json.dumps(
+            {
+                "title": decision.ticket_title,
+                "description": decision.ticket_description,
+                "situation": situation,
+                "reason": decision.reason,
+                "memory_sources": sources,
+                "status": "open",
+                "created_utc": stamp,
+            },
+            indent=2,
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    return str(path.relative_to(ROOT))
+
+
+async def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    p.add_argument("command", choices=["load", "ask", "forget"])
+    p.add_argument("situation", nargs="?", help="order situation (for `ask`)")
+    p.add_argument("--tenant", default="demo")
+    p.add_argument("--dev-lexical", action="store_true", help="DEV ONLY: keyword recall, no LLM")
+    a = p.parse_args()
+
+    if a.command == "load":
+        files = await brain.load(a.tenant)
+        print(f"Remembered {len(files)} file(s) into dataset '{brain.dataset_name(a.tenant)}': {', '.join(files)}")
+    elif a.command == "forget":
+        await brain.forget(a.tenant)
+        print(f"Forgot dataset '{brain.dataset_name(a.tenant)}'.")
+    else:
+        if not a.situation:
+            p.error("`ask` needs the order situation text")
+        if a.dev_lexical:  # DEV ONLY plumbing check: no LLM, no decision
+            mem = await brain.recall(a.tenant, a.situation, dev_lexical=True)
+            print("[DEV-ONLY lexical recall, no LLM, no decision]")
+            print("Memory sources:", ", ".join(mem["sources"]) or "(none)")
+            for t in mem["texts"]:
+                print("-", re.sub(r"\s+", " ", t)[:200])
+            return
+        decision, mem = await ask(a.tenant, a.situation)
+        print(f"Decision: {decision.decision}")
+        print(f"Reason:   {decision.reason}")
+        print("Memory sources:", ", ".join(mem["sources"]) or "(none)")
+        if decision.decision == "HOLD":
+            print("Review ticket written:", write_ticket(decision, a.situation, mem["sources"]))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
