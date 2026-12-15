@@ -2,7 +2,8 @@
 
   python web.py            then open http://127.0.0.1:8000
 
-Forms: order check (ask), company-memory questions (recall), relationship / feedback / goal memory.
+Pages: overview, ask, AI agents (roles), memory center (list + knowledge graph), action center (tickets),
+goals, learning, development history, settings. UI lives in web_ui.html.
 All answers come from Cognee via agent.py; this file holds no company rules or answers.
 It only listens on 127.0.0.1.
 """
@@ -10,6 +11,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import random
+import re
+import subprocess
+import sys
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import agent
@@ -17,176 +26,7 @@ import agent
 TENANTS = {"demo": "Prayer-card photo shop", "tours": "Sabai Journeys (tour company)"}
 LOOP = asyncio.new_event_loop()  # one loop for every request, so Cognee's connections are reused
 
-PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Corporate Brain</title>
-<style>
-body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1c1c1c}
-h1{margin-bottom:.2rem}.sub{color:#666;margin-top:0}
-section{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1.2rem 0}
-textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem}
-button{margin-top:.5rem;padding:.5rem 1rem;font:inherit;cursor:pointer}
-table{table-layout:auto;border-collapse:collapse;width:100%;margin:.4rem 0}th,td{overflow-wrap:break-word;word-break:normal;font-size:.9rem;border:1px solid #ddd;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#f0f0f0}table.kv th{width:9rem}h3{margin:.6rem 0 .2rem}.chip{display:inline-block;background:#e8eefc;color:#1e3a8a;border-radius:10px;padding:1px 8px;margin:1px 3px 1px 0;font-size:.8rem}.fileinfo{color:#666;font-size:.8rem}a{color:#1d4ed8}h4{margin:.8rem 0 .2rem}#o4{white-space:normal;background:none;padding:0}#o4 td:nth-child(2),#o4 th:nth-child(2){white-space:nowrap}#o4 td:nth-child(3){min-width:7rem}pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
-.HOLD{color:#b00020;font-weight:700}.ALLOW{color:#0a7d2c;font-weight:700}
-</style></head><body>
-<h1>Corporate Brain</h1>
-<p class="sub">Company memory in Cognee. Fictional data only.
-Demo company: <select id="tenant" onchange="setTenant()">
-<option value="demo">Prayer-card photo shop</option><option value="tours">Sabai Journeys (tour company)</option></select></p>
-<section><h2>Memory browser <small>(everything stored in Cognee for this company)</small></h2>
-<button onclick="loadMemories()">Refresh</button><div id="mem"></div></section>
-<section><h2>Relationship dashboard <small>(knowledge graph Cognee built from the documents)</small></h2>
-<div><input id="gsearch" placeholder="search an entity" oninput="drawGraph()">
-<select id="gcat" onchange="drawGraph()"><option value="">all types</option></select>
-<button onclick="loadGraph()">Reload graph</button> <span id="gstats"></span></div>
-<svg id="gsvg" viewBox="0 0 900 560" style="width:100%;border:1px solid #ddd;border-radius:6px;background:#fafafa;margin-top:.5rem"></svg>
-<div id="ginfo" style="margin-top:.5rem">Click an entity to see its description and connections.</div></section>
-<section><h2>Order check</h2>
-<textarea id="q1" rows="3">Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?</textarea>
-<button onclick="go('ask','q1','o1')">Ask</button><pre id="o1"></pre></section>
-<section><h2>Ask company memory</h2>
-<textarea id="q3" rows="2">What does Malee prefer, and what happened in her earlier order?</textarea>
-<button onclick="go('recall','q3','o3')">Recall</button><pre id="o3"></pre></section>
-<section><h2>Relationship memory</h2>
-<textarea id="q4" rows="1">Malee</textarea>
-<button onclick="go('relations','q4','o4')">Show connections</button><pre id="o4"></pre></section>
-<section><h2>Feedback memory</h2>
-<textarea id="q5" rows="2">Correction: customers who are told the reason for a hold prefer a message within one hour.</textarea>
-<button onclick="go('feedback','q5','o5')">Save feedback</button><pre id="o5"></pre></section>
-<section><h2>Goal memory</h2>
-<textarea id="q6" rows="1">December</textarea>
-<button onclick="go('goals','q6','o6')">Show goals</button><pre id="o6"></pre></section>
-<script>
-const SAMPLES={
- demo:{q1:'Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?',q3:'What does Malee prefer, and what happened in her earlier order?',q4:'Malee',q5:'Correction: customers who are told the reason for a hold prefer a message within one hour.',q6:'December'},
- tours:{q1:'Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?',q3:'I am replacing Ploy. What should I know about group bookings and suppliers?',q4:'Nattaya',q5:'Correction: send the final itinerary 7 days before departure, not 3.',q6:'Q1 2027'}};
-let G=null,POS={},SEL=null;
-const PAL=['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#0891b2','#be185d','#4d7c0f','#9333ea','#0f766e','#b45309','#475569'];
-function colorOf(c){let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))%PAL.length;return PAL[h];}
-async function loadGraph(){
-  const st=document.getElementById('gstats'); st.textContent='Loading graph...'; SEL=null;
-  try{
-    const r=await fetch('/api/graph?tenant='+document.getElementById('tenant').value);
-    const d=await r.json(); if(d.error){st.textContent='Error: '+d.error;return;}
-    G=d; const deg={}; G.edges.forEach(e=>{deg[e.source]=(deg[e.source]||0)+1;deg[e.target]=(deg[e.target]||0)+1;});
-    G.nodes.forEach(n=>n.deg=deg[n.id]||0);
-    const cats=[...new Set(G.nodes.map(n=>n.category))].sort(); const sel=document.getElementById('gcat');
-    sel.innerHTML=''; const o=document.createElement('option'); o.value=''; o.textContent='all types'; sel.appendChild(o);
-    cats.forEach(c=>{const x=document.createElement('option'); x.value=c; x.textContent=c+' ('+G.nodes.filter(n=>n.category===c).length+')'; sel.appendChild(x);});
-    st.textContent=G.nodes.length+' entities, '+G.edges.length+' relationships';
-    layout(); drawGraph();
-  }catch(e){st.textContent='Error: '+e;}
-}
-function layout(){
-  const N=G.nodes,idx={}; N.forEach((n,i)=>{idx[n.id]=i;const a=i*2.399,r=40+8*Math.sqrt(i);POS[n.id]={x:450+r*Math.cos(a),y:280+r*Math.sin(a)};});
-  for(let it=0;it<300;it++){
-    const f={}; N.forEach(n=>f[n.id]={x:0,y:0});
-    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){
-      const a=POS[N[i].id],b=POS[N[j].id]; let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+0.01,d=Math.sqrt(d2),k=2200/d2;
-      f[N[i].id].x+=k*dx/d;f[N[i].id].y+=k*dy/d;f[N[j].id].x-=k*dx/d;f[N[j].id].y-=k*dy/d;}
-    G.edges.forEach(e=>{const a=POS[e.source],b=POS[e.target]; if(!a||!b)return; const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)+0.01,k=0.02*(d-55);
-      f[e.source].x+=k*dx/d;f[e.source].y+=k*dy/d;f[e.target].x-=k*dx/d;f[e.target].y-=k*dy/d;});
-    N.forEach(n=>{const p=POS[n.id];f[n.id].x+=(450-p.x)*0.004;f[n.id].y+=(280-p.y)*0.004;
-      p.x=Math.max(20,Math.min(880,p.x+Math.max(-8,Math.min(8,f[n.id].x))));p.y=Math.max(20,Math.min(540,p.y+Math.max(-8,Math.min(8,f[n.id].y))));});
-  }
-}
-function drawGraph(){
-  if(!G)return; const svg=document.getElementById('gsvg'); svg.innerHTML='';
-  const cat=document.getElementById('gcat').value, q=document.getElementById('gsearch').value.trim().toLowerCase(), NS='http://www.w3.org/2000/svg';
-  const vis=new Set(G.nodes.filter(n=>!cat||n.category===cat).map(n=>n.id));
-  const nb=new Set(); if(SEL){nb.add(SEL);G.edges.forEach(e=>{if(e.source===SEL)nb.add(e.target);if(e.target===SEL)nb.add(e.source);});}
-  G.edges.forEach(e=>{if(!vis.has(e.source)||!vis.has(e.target))return; const a=POS[e.source],b=POS[e.target];
-    const l=document.createElementNS(NS,'line'); l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);
-    const on=SEL&&(e.source===SEL||e.target===SEL); l.setAttribute('stroke',on?'#111':'#94a3b8'); l.setAttribute('stroke-width',on?2:1); l.setAttribute('opacity',SEL&&!on?0.1:0.5);
-    const t=document.createElementNS(NS,'title'); t.textContent=e.label; l.appendChild(t); svg.appendChild(l);});
-  G.nodes.forEach(n=>{if(!vis.has(n.id))return; const p=POS[n.id], hit=q&&n.name.toLowerCase().includes(q);
-    const g=document.createElementNS(NS,'g'); g.style.cursor='pointer'; g.onclick=()=>{SEL=n.id;drawGraph();showInfo(n);};
-    const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',4+Math.min(n.deg,12));
-    c.setAttribute('fill',colorOf(n.category)); c.setAttribute('stroke',hit||n.id===SEL?'#000':'#fff'); c.setAttribute('stroke-width',hit||n.id===SEL?3:1);
-    c.setAttribute('opacity',SEL&&!nb.has(n.id)?0.2:1); g.appendChild(c);
-    if(hit||n.id===SEL||nb.has(n.id)&&SEL||n.deg>=5){const tx=document.createElementNS(NS,'text'); tx.setAttribute('x',p.x+7+Math.min(n.deg,12));tx.setAttribute('y',p.y+4);tx.setAttribute('font-size','11');tx.setAttribute('fill','#111'); tx.textContent=n.name.slice(0,28); g.appendChild(tx);}
-    const t=document.createElementNS(NS,'title'); t.textContent=n.name+' ('+n.category+')'; g.appendChild(t); svg.appendChild(g);});
-}
-function showInfo(n){
-  const box=document.getElementById('ginfo'); box.innerHTML=''; const by={}; G.nodes.forEach(x=>by[x.id]=x);
-  const el=(tag,txt,parent)=>{const e=document.createElement(tag); if(txt!==undefined)e.textContent=txt; if(parent)parent.appendChild(e); return e;};
-  el('h3',n.name,box);
-  const meta=el('table',undefined,box); meta.className='kv';
-  [['Type',n.category],['Dataset',n.dataset],['Connections',n.deg],['Description',n.description||'(none)']].forEach(([k,v])=>{const r=el('tr',undefined,meta); el('th',k,r); el('td',v,r);});
-  const out=G.edges.filter(e=>e.source===n.id), inc=G.edges.filter(e=>e.target===n.id);
-  const block=(title,rows,srcKey,arrow)=>{
-    el('h4',title+' ('+rows.length+')',box); if(!rows.length){el('p','none',box);return;}
-    const t=el('table',undefined,box); t.className='rel'; const hr=el('tr',undefined,t);
-    ['Relationship','Entity','Type'].forEach(h=>el('th',h,hr));
-    rows.slice().sort((a,b)=>a.label.localeCompare(b.label)).forEach(e=>{const o=by[e[srcKey]]; const r=el('tr',undefined,t);
-      el('td',arrow+' '+e.label,r); el('td',o.name,r); el('td',o.category,r);});
-  };
-  block('This entity does something to others (outgoing)',out,'target','->');
-  block('Others do something to this entity (incoming)',inc,'source','<-');
-}
-async function loadMemories(){
-  const m=document.getElementById('mem'); m.textContent='Loading...';
-  const el=(tag,txt,parent)=>{const e=document.createElement(tag); if(txt!==undefined)e.textContent=txt; if(parent)parent.appendChild(e); return e;};
-  try{
-    const r=await fetch('/api/memories?tenant='+document.getElementById('tenant').value);
-    const d=await r.json(); if(d.error){m.textContent='Error: '+d.error;return;}
-    m.innerHTML='';
-    el('h3',d.items.length+' items stored',m);
-    const counts={}; d.items.forEach(i=>{i.memory_type.split('/').forEach(t=>{t=t.trim();counts[t]=(counts[t]||0)+1;});});
-    const ct=el('table',undefined,m); ct.className='kv'; const hr=el('tr',undefined,ct); el('th','Memory type',hr); el('th','Items',hr);
-    Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{const r=el('tr',undefined,ct); el('td',k,r); el('td',v,r);});
-    el('h3','All items (click a row to read it)',m);
-    const t=el('table',undefined,m); t.className='items'; const h=el('tr',undefined,t);
-    ['Name (click to read)','Memory type','Group'].forEach(x=>el('th',x,h));
-    const clean=s=>s.replace(/ [(]commit.*$/,'').replace(/ [(](SAMPLE DATA|fictional).*$/,'').replace(/^why /,'Why ').trim();
-    d.items.forEach(i=>{
-      const r=el('tr',undefined,t); const nm=el('td',undefined,r);
-      const a=el('a',clean(i.title)||i.source,nm); a.href='#'; a.style.fontWeight='600';
-      const tc=el('td',undefined,r); i.memory_type.split('/').forEach(x=>{const c=el('span',x.replace(' Memory','').trim(),tc); c.className='chip';});
-      el('td',i.dataset.endsWith('checkpoints')?'Build history':'Company docs',r);
-      const tr=el('tr',undefined,t); tr.style.display='none'; const td=el('td',undefined,tr); td.colSpan=3;
-      el('div','File: '+i.source+'  |  dataset: '+i.dataset+'  |  '+i.chars+' characters',td).className='fileinfo'; el('pre',i.text,td);
-      a.onclick=(ev)=>{ev.preventDefault();tr.style.display=tr.style.display==='none'?'table-row':'none';};});
-  }catch(e){m.textContent='Error: '+e;}
-}
-function setTenant(){
-  loadMemories(); loadGraph();
-  const t=document.getElementById('tenant').value;
-  for(const k in SAMPLES[t]) document.getElementById(k).value=SAMPLES[t][k];
-  document.querySelectorAll('section pre[id]').forEach(p=>p.textContent='');
-}
-window.addEventListener('load',()=>{loadMemories();loadGraph();});
-async function go(kind,qid,oid){
-  const o=document.getElementById(oid); o.textContent='Thinking... (can take 30-60 s)';
-  try{
-    const r=await fetch('/api/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text:document.getElementById(qid).value,tenant:document.getElementById('tenant').value})});
-    const d=await r.json();
-    if(d.error){o.textContent='Error: '+d.error;return;}
-    if(kind==='ask'){
-      o.innerHTML='';
-      const h=document.createElement('div');h.className=d.decision;h.textContent=d.decision;o.appendChild(h);
-      o.appendChild(document.createTextNode('\\n'+d.reason+'\\n\\nMemory sources: '+(d.sources.join(', ')||'(none)')+
-        (d.ticket?'\\nReview ticket: '+d.ticket:'')));
-    } else if(kind==='feedback'){
-      o.textContent='Saved to memory as '+d.saved+'. Ask the Recall box about it.';
-    } else if(kind==='relations'){
-      o.innerHTML=''; const sub=document.createElement('b'); sub.textContent=d.rows.length+' connections for '+document.getElementById(qid).value; o.appendChild(sub);
-      if(d.rows.length){const t=document.createElement('table'); const hr=document.createElement('tr');
-        ['Connected to','Type','Relationship','What memory says'].forEach(h=>{const x=document.createElement('th');x.textContent=h;hr.appendChild(x);}); t.appendChild(hr);
-        d.rows.forEach(r=>{const tr=document.createElement('tr'); [r.entity,r.kind,r.relationship,r.detail].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);}); t.appendChild(tr);}); o.appendChild(t);}
-      const s=document.createElement('div'); s.className='fileinfo'; s.textContent='Memory sources: '+(d.sources.join(', ')||'(none)'); o.appendChild(s);
-    } else if(kind==='recall'||kind==='goals'){
-      o.textContent=d.answer+'\\n\\nMemory sources: '+(d.sources.join(', ')||'(none)');
-    }
-  }catch(e){o.textContent=(String(e).includes('fetch')?'Cannot reach the local server - is web.py still running? Start it again with: python web.py':'Error: '+e);}
-}
-</script></body></html>"""
-
-
-def run_ask(text: str, tenant: str) -> dict:
-    decision, mem = LOOP.run_until_complete(agent.ask(tenant, text))
-    ticket = agent.write_ticket(decision, text, mem["sources"]) if decision.decision == "HOLD" else ""
-    return {"decision": decision.decision, "reason": decision.reason, "sources": mem["sources"], "ticket": ticket}
+UI_FILE = Path(__file__).parent / "web_ui.html"  # the page itself; read on every request so edits show on reload
 
 
 def run_recall(text: str, tenant: str) -> dict:
@@ -204,6 +44,224 @@ def run_goals(text: str, tenant: str) -> dict:
     return {"answer": answer, "sources": sources}
 
 
+def run_agent(text: str, tenant: str, role: str = "founder") -> dict:
+    answer, sources = LOOP.run_until_complete(agent.agent_answer(tenant, role, text))
+    return {"answer": answer, "sources": sources}
+
+
+def run_why(text: str, tenant: str) -> dict:
+    answer, ids = LOOP.run_until_complete(agent.why(tenant, text))
+    return {"answer": answer, "checkpoint_ids": ids}
+
+
+SESSION_ID = uuid.uuid4().hex[:8]  # changes every time the server starts
+MAX_TEXT = 2000
+PERSIST_FILE = agent.AUDIT_DIR / "persistence.json"
+_GRAPH_CACHE: dict = {}
+
+
+def run_ask(text: str, tenant: str) -> dict:
+    decision, mem = LOOP.run_until_complete(agent.ask(tenant, text))
+    decision_id = "D-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:4]
+    ticket = ""
+    if decision.decision in ("HOLD", "REVIEW"):
+        ticket = agent.write_ticket(decision, text, mem["sources"], tenant)
+    agent.audit("decision", tenant, decision_id=decision_id, situation=text, decision=decision.decision,
+                reason=decision.reason, sources=mem["sources"], ticket=ticket, report=decision.model_dump())
+    return {**decision.model_dump(), "decision_id": decision_id, "sources": mem["sources"], "ticket": ticket}
+
+
+def run_action(text: str, tenant: str, body: dict) -> dict:
+    action = body.get("action", "")
+    reviewer = (body.get("reviewer") or "").strip()[:60]
+    note = (body.get("note") or "").strip()[:300]
+    if action == "create_ticket":  # manual ticket for a decision that did not create one
+        rec = next((r for r in agent.read_audit(tenant) if r.get("decision_id") == body.get("decision_id")), None)
+        if not rec:
+            raise ValueError("decision not found for this company")
+        d = agent.Decision(**rec["report"])
+        d.ticket_title = d.ticket_title or f"Review: {rec['situation'][:60]}"
+        ticket = agent.write_ticket(d, rec["situation"], rec["sources"], tenant)
+        agent.audit("ticket_created", tenant, decision_id=rec["decision_id"], ticket=ticket, reviewer=reviewer or "(not given)")
+        return {"ticket": ticket}
+    if not reviewer:
+        raise ValueError("enter the reviewer's name first: a human must own this action")
+    t = agent.resolve_ticket(body.get("file", ""), action, reviewer, note, tenant)
+    return {"status": t["status"], "resolution": t["resolution"]}
+
+
+def run_save_feedback(text: str, tenant: str, body: dict) -> dict:
+    import brain
+
+    kind = body.get("kind", "observation")
+    label = {"observation": "Observation (reported by staff, not verified)",
+             "suggestion": "Suggested policy change (NOT approved)",
+             "approved": "Approved knowledge (confirmed by management)"}.get(kind)
+    if label is None:
+        raise ValueError("unknown feedback kind")
+    saved = LOOP.run_until_complete(brain.add_note(tenant, f"Status: {label}\n\n{text}", "feedback"))
+    agent.audit("feedback_saved", tenant, source=saved, kind=kind, text=text[:200])
+    return {"saved": saved, "kind": kind}
+
+
+def run_remember(text: str, tenant: str, body: dict) -> dict:
+    import brain
+
+    saved = LOOP.run_until_complete(brain.add_note(tenant, text, body.get("mtype", "semantic")))
+    agent.audit("memory_added", tenant, source=saved, mtype=body.get("mtype", "semantic"))
+    return {"saved": saved}
+
+
+def run_chat(text: str, tenant: str) -> dict:
+    return LOOP.run_until_complete(agent.chat(tenant, text))
+
+
+def run_customer(text: str, tenant: str) -> dict:
+    return LOOP.run_until_complete(agent.customer360(tenant, text))
+
+
+def run_summary(text: str, tenant: str) -> dict:
+    return LOOP.run_until_complete(agent.exec_summary(tenant))
+
+
+PENDING_FILE = agent.AUDIT_DIR / "persistence_pending.json"
+
+
+def run_persistence(text: str, tenant: str) -> dict:
+    """REAL restart test. Cognee's embedded graph database is single-process, so a second process cannot read
+    while this server is open. So: store a note, restart THIS server process, and let the new process
+    recall the note on startup (verify_pending). The result is only written after that recall ran."""
+    import os
+    import threading
+
+    import brain
+
+    phrase = "-".join(random.choice(["amber", "falcon", "harbor", "violet", "copper", "maple", "lantern", "river"]) for _ in range(2)) + f"-{random.randint(1000, 9999)}"
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    saved = LOOP.run_until_complete(brain.add_note(tenant, f"Persistence test note written at {stamp}. The vault phrase of this test is {phrase}.", "semantic"))
+    agent.AUDIT_DIR.mkdir(exist_ok=True)
+    PENDING_FILE.write_text(json.dumps({"phrase": phrase, "stamp": stamp, "tenant": tenant, "stored_as": saved, "old_session": SESSION_ID, "old_pid": os.getpid(), "t0": time.time()}), encoding="utf-8")
+    agent.audit("persistence_test_started", tenant, stored_as=saved)
+
+    def restart() -> None:
+        time.sleep(1.5)  # let this HTTP response reach the browser first
+        os.execv(sys.executable, [sys.executable] + sys.argv)
+
+    threading.Thread(target=restart, daemon=True).start()
+    return {"restarting": True, "old_session": SESSION_ID, "stored_as": saved, "stamp": stamp}
+
+
+def verify_pending() -> None:
+    """Runs at server start. If a persistence test is pending, recall the stored note in THIS fresh process."""
+    import os
+
+    if not PENDING_FILE.exists():
+        return
+    p = json.loads(PENDING_FILE.read_text(encoding="utf-8"))
+    PENDING_FILE.unlink()
+    q = f"What is the vault phrase of the persistence test note written at {p['stamp']}?"
+    try:
+        answer, sources = LOOP.run_until_complete(agent.answer_from_memory(p["tenant"], q))
+    except (Exception, SystemExit) as e:
+        answer, sources = f"recall failed: {type(e).__name__}: {e}", []
+    ok = p["phrase"] in answer
+    res = {"passed": ok, "tenant": p["tenant"], "stored_as": p["stored_as"], "old_session": p["old_session"], "new_session": SESSION_ID,
+           "old_pid": p["old_pid"], "new_pid": os.getpid(), "seconds": round(time.time() - p["t0"], 1), "answer": answer[:600], "sources": sources,
+           "time_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}
+    PERSIST_FILE.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+    agent.audit("persistence_test", p["tenant"], passed=ok, stored_as=p["stored_as"], old_pid=p["old_pid"], new_pid=os.getpid())
+
+
+def get_persistence() -> dict:
+    last = json.loads(PERSIST_FILE.read_text(encoding="utf-8")) if PERSIST_FILE.exists() else None
+    return {"session_id": SESSION_ID, "last_test": last}
+
+
+def get_dashboard(tenant: str) -> dict:
+    import brain
+
+    mem = LOOP.run_until_complete(brain.list_memories(tenant))
+    docs = [m for m in mem if not m["dataset"].endswith("checkpoints")]
+    types: dict = {}
+    for m in mem:
+        for t in m["memory_type"].split("/"):
+            types[t.strip()] = types.get(t.strip(), 0) + 1
+    aud = agent.read_audit(tenant)
+    tickets = agent.list_tickets(tenant)
+    g = _GRAPH_CACHE.get(tenant)
+    if g is None:
+        try:
+            gd = LOOP.run_until_complete(brain.graph(tenant))
+            g = _GRAPH_CACHE[tenant] = {"nodes": len(gd["nodes"]), "edges": len(gd["edges"])}
+        except Exception:
+            g = {"nodes": None, "edges": None}
+    decisions = [r for r in aud if r["event"] == "decision"]
+    return {
+        "memories": len(mem), "company_docs": len(docs), "build_history": len(mem) - len(docs), "types": types,
+        "entities": g["nodes"], "connections": g["edges"],
+        "decisions_recorded": len(decisions), "decision_memories": sum(1 for m in docs if "decision" in m["memory_type"].lower()),
+        "open_tickets": sum(1 for t in tickets if t["status"] in ("open", "needs_human_review")),
+        "tickets_total": len(tickets),
+        "learning": [m["source"] for m in docs if m["source"].startswith("note_")],
+        "goals": [{"title": m["title"], "source": m["source"]} for m in docs if "goal" in m["memory_type"].lower()],
+        "recent_decisions": [{k: r.get(k) for k in ("time_utc", "decision", "situation", "reason", "decision_id", "ticket")} for r in decisions[-5:]][::-1],
+        "activity": aud[-10:][::-1],
+        "risks": [{"title": m["title"], "source": m["source"], "type": m["memory_type"]} for m in docs if any(x in m["memory_type"].lower() for x in ("mistake", "episodic"))],
+    }
+
+
+def get_checkpoints() -> dict:
+    """Build history: the checkpoint excerpts remembered by Cognee (parsed) + the live `entire checkpoint list`."""
+    items = []
+    for p in sorted(agent.ROOT.glob("data/checkpoint_*.md")):
+        text = p.read_text(encoding="utf-8")
+        fields: dict = {}
+        for line in text.splitlines():
+            m = re.match(r"([A-Za-z][A-Za-z ]{2,24}):\s*(.+)", line)
+            if m:
+                fields.setdefault(m.group(1).strip().lower(), []).append(m.group(2).strip())
+        cid = (fields.get("checkpoint id") or [p.stem.split("_")[-1]])[0]
+        topic = (fields.get("topic") or [""])[0]
+        cm = re.search(r'commit "(.+)"', topic)
+        when = ""
+        if cm:
+            r = subprocess.run(["git", "log", "--all", "-1", "--format=%cI %h", "--fixed-strings", f"--grep={cm.group(1)}"], cwd=str(agent.ROOT), capture_output=True, text=True)
+            when = r.stdout.strip()
+        files = re.findall(r"[\w./-]+\.(?:py|ps1|md|txt|example)\b", " ".join(fields.get("what changed", []) + fields.get("also changed in this checkpoint", [])))
+        items.append({
+            "id": cid, "title": topic.split(" (commit")[0], "commit_title": cm.group(1) if cm else "", "when": when,
+            "problem": " ".join(fields.get("what was tried", []) + fields.get("what went wrong", [])),
+            "decision": " ".join(fields.get("decision", []) + fields.get("design detail", [])),
+            "learned": " ".join(fields.get("what was learned", []) + fields.get("consequence", [])),
+            "changed": " ".join(fields.get("what changed", [])), "files": sorted(set(files)), "source": p.name,
+        })
+    live = []
+    try:
+        r = subprocess.run(["entire", "checkpoint", "list"], cwd=str(agent.ROOT), capture_output=True, text=True, timeout=30, encoding="utf-8")
+        for m in re.finditer(r"([0-9A-Z]{26})\s+\"(.*?)\"\s*\n\s+(\d\d-\d\d \d\d:\d\d) \((\w+)\) (.+)", r.stdout):
+            live.append({"id": m.group(1), "prompt": m.group(2), "when": m.group(3), "commit": m.group(4), "message": m.group(5)})
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return {"remembered": items, "live": live}
+
+
+def list_tickets(tenant: str) -> dict:
+    return {"items": agent.list_tickets(tenant)}
+
+
+def settings_info() -> dict:
+    import brain
+
+    return {
+        "Demo companies": [f"{k} = {v}" for k, v in TENANTS.items()],
+        "Datasets per company": "<tenant>_docs (company memory), <tenant>_checkpoints (build history)",
+        "Document folders": [f"{t}: {brain.tenant_data_dir(t).relative_to(brain.ROOT)}" for t in TENANTS],
+        "Memory types": ", ".join(brain.MEMORY_TYPES),
+        "Agent roles": ", ".join(agent.AGENT_ROLES),
+        "Server": "127.0.0.1:8000 (this computer only)",
+    }
+
+
 def run_feedback(text: str, tenant: str) -> dict:
     import brain
 
@@ -215,66 +273,89 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
 
+    def _json(self, out: dict) -> None:
+        self._send(200, json.dumps(out, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
     def do_GET(self) -> None:
-        if self.path.startswith("/api/memories"):
-            from urllib.parse import parse_qs, urlparse
+        from urllib.parse import parse_qs, urlparse
 
-            tenant = parse_qs(urlparse(self.path).query).get("tenant", ["demo"])[0]
+        u = urlparse(self.path)
+        tenant = parse_qs(u.query).get("tenant", ["demo"])[0]
+        routes = {
+            "/api/memories": lambda: {"items": LOOP.run_until_complete(__import__("brain").list_memories(tenant))},
+            "/api/graph": lambda: LOOP.run_until_complete(__import__("brain").graph(tenant)),
+            "/api/dashboard": lambda: get_dashboard(tenant),
+            "/api/tickets": lambda: list_tickets(tenant),
+            "/api/audit": lambda: {"items": agent.read_audit(tenant)[::-1][:100]},
+            "/api/persistence": get_persistence,
+            "/api/checkpoints": get_checkpoints,
+            "/api/settings": settings_info,
+            "/api/status": lambda: {"ok": True, "session_id": SESSION_ID},
+        }
+        if u.path in routes:
             try:
                 if tenant not in TENANTS:
                     raise ValueError("unknown demo company")
-                import brain
-
-                out = {"items": LOOP.run_until_complete(brain.list_memories(tenant))}
+                out = routes[u.path]()
             except Exception as e:
                 out = {"error": f"{type(e).__name__}: {e}"}
-            return self._send(200, json.dumps(out, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
-        if self.path.startswith("/api/graph"):
-            from urllib.parse import parse_qs, urlparse
-
-            tenant = parse_qs(urlparse(self.path).query).get("tenant", ["demo"])[0]
-            try:
-                if tenant not in TENANTS:
-                    raise ValueError("unknown demo company")
-                import brain
-
-                out = LOOP.run_until_complete(brain.graph(tenant))
-            except Exception as e:
-                out = {"error": f"{type(e).__name__}: {e}"}
-            return self._send(200, json.dumps(out, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
-        if self.path == "/":
-            self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
+            return self._json(out)
+        if u.path in ("/", "/index.html"):
+            self._send(200, UI_FILE.read_bytes(), "text/html; charset=utf-8")
         else:
             self._send(404, b"not found", "text/plain")
 
     def do_POST(self) -> None:
         handlers = {"/api/ask": run_ask, "/api/recall": run_recall, "/api/relations": run_relations,
-                    "/api/goals": run_goals, "/api/feedback": run_feedback}
-        fn = handlers.get(self.path)
+                    "/api/goals": run_goals, "/api/feedback": run_feedback, "/api/why": run_why,
+                    "/api/chat": run_chat, "/api/customer": run_customer, "/api/summary": run_summary,
+                    "/api/persistence": run_persistence}
+        extra = {"/api/agent": run_agent, "/api/action": run_action, "/api/save_feedback": run_save_feedback, "/api/remember": run_remember}
+        fn = handlers.get(self.path) or extra.get(self.path)
         if not fn:
             return self._send(404, b"not found", "text/plain")
         try:
             n = int(self.headers.get("Content-Length", 0))
+            if n > 20000:
+                raise ValueError("request too large")
             body = json.loads(self.rfile.read(n) or b"{}")
-            text, tenant = body.get("text", "").strip(), body.get("tenant", "demo")
-            if not text:
-                raise ValueError("empty question")
+            text, tenant = str(body.get("text", "")).strip(), body.get("tenant", "demo")
             if tenant not in TENANTS:
                 raise ValueError("unknown demo company")
-            out = fn(text, tenant)
+            if len(text) > MAX_TEXT:
+                raise ValueError(f"text too long (max {MAX_TEXT} characters)")
+            if not text and self.path not in ("/api/summary", "/api/persistence", "/api/action"):
+                raise ValueError("empty question")
+            if fn is run_agent:
+                out = fn(text, tenant, body.get("role", ""))
+            elif fn in (run_action, run_save_feedback, run_remember):
+                out = fn(text, tenant, body)
+            else:
+                out = fn(text, tenant)
         except SystemExit as e:  # agent.py exits with a message when memory is empty
             out = {"error": str(e)}
         except Exception as e:  # shown to the local user; no secrets are in exception text we raise
             out = {"error": f"{type(e).__name__}: {e}"}
-        self._send(200, json.dumps(out, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        self._json(out)
 
     def log_message(self, *args) -> None:  # keep the console quiet
         pass
 
 
+def make_server() -> HTTPServer:
+    for _ in range(40):  # after a self-restart the old process may still hold the port for a moment
+        try:
+            return HTTPServer(("127.0.0.1", 8000), Handler)
+        except OSError:
+            time.sleep(0.5)
+    raise SystemExit("port 8000 is busy")
+
+
 if __name__ == "__main__":
     print("Corporate Brain web page: http://127.0.0.1:8000  (Ctrl+C to stop)")
-    HTTPServer(("127.0.0.1", 8000), Handler).serve_forever()
+    verify_pending()  # finishes a persistence test started before a restart
+    make_server().serve_forever()
