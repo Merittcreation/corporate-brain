@@ -1,0 +1,92 @@
+<task-notification>
+<task-id>bv560mgbk</task-id>
+<tool-use-id>toolu_01DWa9WamfbVEibMPZbAD3W4</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\1f102a40-6c28-4943-9596-edfee7ade5df\tasks\bv560mgbk.output</output-file>
+<status>completed</status>
+<summary>Background command "cat &gt; agent.py &lt;&lt;'E'
+"""Corporate Brain CLI.
+
+  python agent.py load                      remember data/*.md in Cognee
+  python agent.py ask "&lt;order situation&gt;"   recall from Cognee, then decide ALLOW / HOLD
+  python agent.py forget                    delete the tenant's memory
+
+Add --tenant NAME (default "demo") to use another tenant's isolated dataset.
+Add --dev-lexical to `ask` for DEV-ONLY plumbing tests (keyword recall, NO LLM, no decision).
+
+The decision is made by the 
+
+... [4678 characters truncated] ...
+
+ical is a labelled dev-only plumbing mode (no LLM).
+
+Co-Authored-By: Claude Sonnet 5.5 &lt;noreply@anthropic.com&gt;" -q; echo done
+PY=/c/Users/PREDATOR/cognee-prep/.venv/Scripts/python.exe; grep -rn "name mismatch\|mismatch" -i agent.py brain.py; $PY agent.py load 2&gt;&amp;1 | tail -15" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<cross-session-message from="local_75f8e797-7e1f-447c-a8f4-a9eca2fe236f" from-name="Agentic AI Hackathon Founder Brain">
+The API key is now in `D:\corporate-brain\.env` and the `anthropic` package is installed in the cognee-prep venv, so please run the real flow now.
+
+Config in `.env` (names only, values are secret, do NOT read or print the file): LLM_PROVIDER=anthropic, LLM_MODEL=claude-sonnet-5-5, LLM_API_KEY, EMBEDDING_PROVIDER=fastembed, EMBEDDING_MODEL=BAAI/bge-small-en-v1.5, EMBEDDING_DIMENSIONS=384. Embeddings must stay local fastembed (bge-small, ~70 MB is fine). If Cognee still tries to download the ~750 MB GLiNER model during cognify, stop and report it instead of waiting.
+
+Do: 1) `agent.py forget` then `agent.py load` (clean state; both sop_004.md and incident_001.md must be loaded). 2) `agent.py ask` for the Malee/Somsri situation and a matching-name situation (should ALLOW). 3) `restart_proof.ps1`. 4) Update `.env.example` to the Anthropic/fastembed variable names with placeholders only, and update README accordingly (real vs. tested). 5) Fix whatever breaks, in small commits; keep rules: no hardcoded rule text, only fictional data, never print secrets or the key, push only to branch `memory-engine`, never to main. Report: exact outputs of the ask runs (decision, reason, sources, ticket path), whether the restart proof passed, and checkpoint IDs.
+</cross-session-message>
+
+---
+
+<task-notification>
+<task-id>bjdggfag7</task-id>
+<tool-use-id>toolu_01G2N9eyWBHd9pcBZbrYrV7t</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\1f102a40-6c28-4943-9596-edfee7ade5df\tasks\bjdggfag7.output</output-file>
+<status>completed</status>
+<summary>Monitor "load finished or failed" stream ended</summary>
+<event>2026-12-15T20:02:23.913304 [error    ] EmbeddingDimensionMismatchError raised (Status code: 409): Dataset e1e3ec74-0ca0-59e0-98a0-3de46e67ba9d was embedded with 'perplexity-ai/pplx-embed-v1-0.6b' (1024 dimensions), but the configured embedding model 'BAAI/bge-small-en-v1.5' produces 384. A dataset's vectors must all come from one model. [cognee.shared.logging_utils]
+2026-12-15T20:02:23.923308 [error    ] Exception                      [cognee.shared.logging_utils] exception_message="EmbeddingDimensionMismatchError: Dataset e1e3ec74-0ca0-59e0-98a0-3de46e67ba9d was embedded with 'perplexity-ai/pplx-embed-v1-0.6b' (1024 dimensions), but the configured embedding model 'BAAI/bge-small-en-v1.5' produces 384. A dataset's vectors must all come from one model. (Status code: 409) Fix: If cognee was just upgraded, run `cognee-cli upgrade` first: a pending migration ma...(truncated)
+\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Traceback (most recent call last) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
+\u2502   119 \u2502   \u2502   except exceptions.CancelledError:                             \u2502
+\u2502    689 \u2502   \u2502   \u2502   raise RuntimeError('Event loop stopped before Future com \u2502
+\u2502    92 \u2502   \u2502   print(f"Remembered {len(files)} file(s) into dataset          \u2502
+\u2502    95 \u2502   \u2502   print(f"Forgot dataset '{brain.dataset_name(a.tenant)}'.")    \u2502
+\u2502 &gt; 111 \u2502   raise EmbeddingDimensionMismatchError(                            \u2502</event>
+If this event is something the user would act on now, send a PushNotification. Routine or benign output doesn't need one.
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b2axxvbs0</task-id>
+<tool-use-id>toolu_016QkG1bonop7Jga9Zp1c6xh</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\1f102a40-6c28-4943-9596-edfee7ade5df\tasks\b2axxvbs0.output</output-file>
+<status>completed</status>
+<summary>Monitor "peek at load output for GLiNER" stream ended</summary>
+<event>0
+Database storage: C:\Users\PREDATOR\cognee-prep\.venv\Lib\site-packages\cognee\.cognee_system\databases [cognee.shared.logging_utils]
+2026-12-15T20:02:25.853677 [info     ] Loaded settings from D:\corporate-brain\.env; its values take precedence over preset environment variables. [cognee.shared.logging_utils]
+2026-12-15T20:02:27.177792 [info     ] auth posture: authentication=required, multi_tenant=enabled (default (no env vars set)) [get_authenticated_user]</event>
+If this event is something the user would act on now, send a PushNotification. Routine or benign output doesn't need one.
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bpou4gyfh</task-id>
+<tool-use-id>toolu_01R4CQkLZ2MyBQdQXPr8CuGK</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\1f102a40-6c28-4943-9596-edfee7ade5df\tasks\bpou4gyfh.output</output-file>
+<status>completed</status>
+<summary>Background command "rm -rf .cognee_system .data_storage &amp;&amp; PY=/c/Users/PREDATOR/cognee-prep/.venv/Scripts/python.exe; (timeout 900 $PY agent.py load &gt; /tmp/load2.out 2&gt;&amp;1; echo EXIT=$? &gt;&gt; /tmp/load2.out) &amp; 
+sleep 1; echo started" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bc9jt8c5e</task-id>
+<tool-use-id>toolu_01P7RVCBbdHoYvtw6FZqknjq</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\1f102a40-6c28-4943-9596-edfee7ade5df\tasks\bc9jt8c5e.output</output-file>
+<status>completed</status>
+<summary>Monitor "load: finish, error, or GLiNER download" stream ended</summary>
+<event>Remembered 2 file(s) into dataset 'demo_docs': incident_001.md, sop_004.md
+EXIT=0</event>
+If this event is something the user would act on now, send a PushNotification. Routine or benign output doesn't need one.
+</task-notification>

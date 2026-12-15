@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XMVP64ZJY40MGRCBKY31WG",
+  "session_id": "1f102a40-6c28-4943-9596-edfee7ade5df",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T20:03:50.1003236Z",
+  "branch": "memory-engine",
+  "checkpoints_count": 2,
+  "save_step_count": 1,
+  "files_touched": [
+    "brain.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-sonnet-5-5",
+  "turn_id": "fb8d3a540521",
+  "checkpoint_transcript_start": 132,
+  "transcript_lines_at_start": 132,
+  "compact_transcript_start": 13,
+  "token_usage": {
+    "input_tokens": 38,
+    "cache_creation_tokens": 19246,
+    "cache_read_tokens": 2148519,
+    "output_tokens": 6362,
+    "api_call_count": 18
+  },
+  "session_token_usage": {
+    "input_tokens": 56,
+    "cache_creation_tokens": 75105,
+    "cache_read_tokens": 3021816,
+    "output_tokens": 14804,
+    "api_call_count": 27
+  },
+  "redaction": {
+    "replacements": 7,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
