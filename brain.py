@@ -165,3 +165,42 @@ async def list_memories(tenant: str) -> list[dict]:
                 }
             )
     return sorted(out, key=lambda m: (m["dataset"], m["source"]))
+
+
+STRUCTURAL_EDGES = {"made_from", "is_part_of", "contains", "summarizes", "is_a"}
+
+
+async def graph(tenant: str) -> dict:
+    """Knowledge graph Cognee built for the tenant: entities and the relationships between them.
+
+    Read back from Cognee's graph store (per dataset). Structural edges (chunk/document/type links)
+    are dropped; `category` comes from the entity's type node (is_a).
+    """
+    from cognee.context_global_variables import set_database_global_context_variables
+    from cognee.infrastructure.databases.graph import get_graph_engine
+
+    nodes_out, edges_out = {}, {}
+    datasets = {d.name: d for d in await cognee.datasets.list_datasets()}
+    for kind in ("docs", "checkpoints"):
+        ds = datasets.get(dataset_name(tenant, kind))
+        if ds is None:
+            continue
+        async with set_database_global_context_variables(ds.id, ds.owner_id):
+            nodes, edges = await (await get_graph_engine()).get_graph_data()
+        types = {nid: p.get("name") for nid, p in nodes if p.get("type") == "EntityType"}
+        category = {s: types.get(t) for s, t, rel, _ in edges if rel == "is_a" and t in types}
+        entity_ids = {nid for nid, p in nodes if p.get("type") == "Entity"}
+        for nid, p in nodes:
+            if nid in entity_ids:
+                nodes_out[nid] = {
+                    "id": nid,
+                    "name": p.get("name", ""),
+                    "description": p.get("description", ""),
+                    "category": category.get(nid) or "other",
+                    "dataset": ds.name,
+                }
+        for s, t, rel, _ in edges:
+            if rel in STRUCTURAL_EDGES or s not in entity_ids or t not in entity_ids or s == t:
+                continue
+            edges_out[(s, t, rel)] = {"source": s, "target": t, "label": rel.replace("_", " ")}
+    return {"nodes": list(nodes_out.values()), "edges": list(edges_out.values())}

@@ -80,6 +80,11 @@ Note: if you change the embedding model, delete `.cognee_system/` and `.data_sto
   Not tested: a real CEO-change scenario, and per-person / per-department permissions (isolation is per tenant only).
 - `restart_proof.ps1` passed again after all code changes (HOLD + ALLOW from fresh processes).
 - **Memory browser** (top of the web page, `GET /api/memories?tenant=`): lists everything stored in Cognee for the selected company (read back from Cognee's dataset records, not from the `data/` folder), with memory type counts and the full text on click.
+- **Relationship dashboard** (web page, `GET /api/graph?tenant=`): the knowledge graph Cognee built (read back from its graph store, structural chunk/document edges removed):
+  entities coloured by type, relationship lines, search, type filter, click an entity for its description and every connection. Checked in a real browser:
+  tours = 106 entities / 160 relationships, photo shop = 109 / 138; clicking "nattaya" showed her sister, mother, Incident #101, the Osaka hotel upgrade, tours and contact preferences.
+  Limits: the layout is a simple built-in force layout (no zoom/drag), entity types come from the LLM so there are many small types (44 for the photo shop, because it also holds build-history entities),
+  and entity names can be duplicated in slightly different spellings.
 - Bug found and fixed while testing: the first version of the tenant switch referenced a removed input and threw a JS error; the second consistency check also caught that two of my own sample docs disagreed on a group size (Cognee's answer pointed it out), which was corrected.
 - Quality notes: `relations` and `goals` answers come from only a few sample documents, so they are short; the LLM's `goals` answer for `demo` included some extra inference beyond the notes, which was not checked line by line.
 

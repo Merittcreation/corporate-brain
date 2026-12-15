@@ -34,6 +34,12 @@ Demo company: <select id="tenant" onchange="setTenant()">
 <option value="demo">Prayer-card photo shop</option><option value="tours">Sabai Journeys (tour company)</option></select></p>
 <section><h2>Memory browser <small>(everything stored in Cognee for this company)</small></h2>
 <button onclick="loadMemories()">Refresh</button><div id="mem"></div></section>
+<section><h2>Relationship dashboard <small>(knowledge graph Cognee built from the documents)</small></h2>
+<div><input id="gsearch" placeholder="search an entity" oninput="drawGraph()">
+<select id="gcat" onchange="drawGraph()"><option value="">all types</option></select>
+<button onclick="loadGraph()">Reload graph</button> <span id="gstats"></span></div>
+<svg id="gsvg" viewBox="0 0 900 560" style="width:100%;border:1px solid #ddd;border-radius:6px;background:#fafafa;margin-top:.5rem"></svg>
+<div id="ginfo" style="margin-top:.5rem">Click an entity to see its description and connections.</div></section>
 <section><h2>Order check</h2>
 <textarea id="q1" rows="3">Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?</textarea>
 <button onclick="go('ask','q1','o1')">Ask</button><pre id="o1"></pre></section>
@@ -53,6 +59,60 @@ Demo company: <select id="tenant" onchange="setTenant()">
 const SAMPLES={
  demo:{q1:'Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?',q3:'What does Malee prefer, and what happened in her earlier order?',q4:'Malee',q5:'Correction: customers who are told the reason for a hold prefer a message within one hour.',q6:'December'},
  tours:{q1:'Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?',q3:'I am replacing Ploy. What should I know about group bookings and suppliers?',q4:'Nattaya',q5:'Correction: send the final itinerary 7 days before departure, not 3.',q6:'Q1 2027'}};
+let G=null,POS={},SEL=null;
+const PAL=['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#0891b2','#be185d','#4d7c0f','#9333ea','#0f766e','#b45309','#475569'];
+function colorOf(c){let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))%PAL.length;return PAL[h];}
+async function loadGraph(){
+  const st=document.getElementById('gstats'); st.textContent='Loading graph...'; SEL=null;
+  try{
+    const r=await fetch('/api/graph?tenant='+document.getElementById('tenant').value);
+    const d=await r.json(); if(d.error){st.textContent='Error: '+d.error;return;}
+    G=d; const deg={}; G.edges.forEach(e=>{deg[e.source]=(deg[e.source]||0)+1;deg[e.target]=(deg[e.target]||0)+1;});
+    G.nodes.forEach(n=>n.deg=deg[n.id]||0);
+    const cats=[...new Set(G.nodes.map(n=>n.category))].sort(); const sel=document.getElementById('gcat');
+    sel.innerHTML=''; const o=document.createElement('option'); o.value=''; o.textContent='all types'; sel.appendChild(o);
+    cats.forEach(c=>{const x=document.createElement('option'); x.value=c; x.textContent=c+' ('+G.nodes.filter(n=>n.category===c).length+')'; sel.appendChild(x);});
+    st.textContent=G.nodes.length+' entities, '+G.edges.length+' relationships';
+    layout(); drawGraph();
+  }catch(e){st.textContent='Error: '+e;}
+}
+function layout(){
+  const N=G.nodes,idx={}; N.forEach((n,i)=>{idx[n.id]=i;const a=i*2.399,r=40+8*Math.sqrt(i);POS[n.id]={x:450+r*Math.cos(a),y:280+r*Math.sin(a)};});
+  for(let it=0;it<300;it++){
+    const f={}; N.forEach(n=>f[n.id]={x:0,y:0});
+    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){
+      const a=POS[N[i].id],b=POS[N[j].id]; let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+0.01,d=Math.sqrt(d2),k=2200/d2;
+      f[N[i].id].x+=k*dx/d;f[N[i].id].y+=k*dy/d;f[N[j].id].x-=k*dx/d;f[N[j].id].y-=k*dy/d;}
+    G.edges.forEach(e=>{const a=POS[e.source],b=POS[e.target]; if(!a||!b)return; const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)+0.01,k=0.02*(d-55);
+      f[e.source].x+=k*dx/d;f[e.source].y+=k*dy/d;f[e.target].x-=k*dx/d;f[e.target].y-=k*dy/d;});
+    N.forEach(n=>{const p=POS[n.id];f[n.id].x+=(450-p.x)*0.004;f[n.id].y+=(280-p.y)*0.004;
+      p.x=Math.max(20,Math.min(880,p.x+Math.max(-8,Math.min(8,f[n.id].x))));p.y=Math.max(20,Math.min(540,p.y+Math.max(-8,Math.min(8,f[n.id].y))));});
+  }
+}
+function drawGraph(){
+  if(!G)return; const svg=document.getElementById('gsvg'); svg.innerHTML='';
+  const cat=document.getElementById('gcat').value, q=document.getElementById('gsearch').value.trim().toLowerCase(), NS='http://www.w3.org/2000/svg';
+  const vis=new Set(G.nodes.filter(n=>!cat||n.category===cat).map(n=>n.id));
+  const nb=new Set(); if(SEL){nb.add(SEL);G.edges.forEach(e=>{if(e.source===SEL)nb.add(e.target);if(e.target===SEL)nb.add(e.source);});}
+  G.edges.forEach(e=>{if(!vis.has(e.source)||!vis.has(e.target))return; const a=POS[e.source],b=POS[e.target];
+    const l=document.createElementNS(NS,'line'); l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);
+    const on=SEL&&(e.source===SEL||e.target===SEL); l.setAttribute('stroke',on?'#111':'#94a3b8'); l.setAttribute('stroke-width',on?2:1); l.setAttribute('opacity',SEL&&!on?0.1:0.5);
+    const t=document.createElementNS(NS,'title'); t.textContent=e.label; l.appendChild(t); svg.appendChild(l);});
+  G.nodes.forEach(n=>{if(!vis.has(n.id))return; const p=POS[n.id], hit=q&&n.name.toLowerCase().includes(q);
+    const g=document.createElementNS(NS,'g'); g.style.cursor='pointer'; g.onclick=()=>{SEL=n.id;drawGraph();showInfo(n);};
+    const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',4+Math.min(n.deg,12));
+    c.setAttribute('fill',colorOf(n.category)); c.setAttribute('stroke',hit||n.id===SEL?'#000':'#fff'); c.setAttribute('stroke-width',hit||n.id===SEL?3:1);
+    c.setAttribute('opacity',SEL&&!nb.has(n.id)?0.2:1); g.appendChild(c);
+    if(hit||n.id===SEL||nb.has(n.id)&&SEL||n.deg>=5){const tx=document.createElementNS(NS,'text'); tx.setAttribute('x',p.x+7+Math.min(n.deg,12));tx.setAttribute('y',p.y+4);tx.setAttribute('font-size','11');tx.setAttribute('fill','#111'); tx.textContent=n.name.slice(0,28); g.appendChild(tx);}
+    const t=document.createElementNS(NS,'title'); t.textContent=n.name+' ('+n.category+')'; g.appendChild(t); svg.appendChild(g);});
+}
+function showInfo(n){
+  const box=document.getElementById('ginfo'); box.innerHTML=''; const names={}; G.nodes.forEach(x=>names[x.id]=x.name);
+  const h=document.createElement('b'); h.textContent=n.name+'  ['+n.category+', '+n.dataset+']'; box.appendChild(h);
+  const p=document.createElement('p'); p.textContent=n.description||'(no description)'; box.appendChild(p);
+  const ul=document.createElement('ul'); G.edges.forEach(e=>{ if(e.source===n.id||e.target===n.id){const li=document.createElement('li');
+    li.textContent=e.source===n.id?e.label+' -> '+names[e.target]:names[e.source]+' -> '+e.label; ul.appendChild(li);}}); box.appendChild(ul);
+}
 async function loadMemories(){
   const m=document.getElementById('mem'); m.textContent='Loading...';
   try{
@@ -68,12 +128,12 @@ async function loadMemories(){
   }catch(e){m.textContent='Error: '+e;}
 }
 function setTenant(){
-  loadMemories();
+  loadMemories(); loadGraph();
   const t=document.getElementById('tenant').value;
   for(const k in SAMPLES[t]) document.getElementById(k).value=SAMPLES[t][k];
   document.querySelectorAll('section pre[id]').forEach(p=>p.textContent='');
 }
-window.addEventListener('load',loadMemories);
+window.addEventListener('load',()=>{loadMemories();loadGraph();});
 async function go(kind,qid,oid){
   const o=document.getElementById(oid); o.textContent='Thinking... (can take 30-60 s)';
   try{
@@ -142,6 +202,19 @@ class Handler(BaseHTTPRequestHandler):
                 import brain
 
                 out = {"items": LOOP.run_until_complete(brain.list_memories(tenant))}
+            except Exception as e:
+                out = {"error": f"{type(e).__name__}: {e}"}
+            return self._send(200, json.dumps(out, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+        if self.path.startswith("/api/graph"):
+            from urllib.parse import parse_qs, urlparse
+
+            tenant = parse_qs(urlparse(self.path).query).get("tenant", ["demo"])[0]
+            try:
+                if tenant not in TENANTS:
+                    raise ValueError("unknown demo company")
+                import brain
+
+                out = LOOP.run_until_complete(brain.graph(tenant))
             except Exception as e:
                 out = {"error": f"{type(e).__name__}: {e}"}
             return self._send(200, json.dumps(out, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
