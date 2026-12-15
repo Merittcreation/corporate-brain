@@ -6,3 +6,5 @@ __pycache__/
 cognee_storage/
 .cognee/
 tickets/
+audit/
+company_files/

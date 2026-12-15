@@ -1,0 +1,628 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Corporate Brain</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#4F46E5;--primary-h:#4338CA;--side:#0F172A;--bg:#F8FAFC;--card:#fff;--text:#0F172A;--muted:#64748B;--border:#E2E8F0;--ok:#10B981;--warn:#F59E0B;--bad:#EF4444;--info:#3B82F6;--r:14px;--shadow:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.06)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#top{position:fixed;top:0;left:0;right:0;height:60px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 18px;z-index:30}
+#burger{display:none;border:0;background:none;padding:6px;cursor:pointer;color:var(--text)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;white-space:nowrap}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:var(--primary);color:#fff;display:grid;place-items:center}
+.co{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:4px 10px;background:var(--bg)}
+.co select{border:0;background:none;font:inherit;font-weight:600;color:var(--text);outline:none;cursor:pointer}
+.gsearch{flex:1;max-width:420px;position:relative}
+.gsearch input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--border);border-radius:10px;background:var(--bg);font:inherit}
+.gsearch svg{position:absolute;left:11px;top:9px;color:var(--muted)}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500;border:1px solid var(--border);background:#fff;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.iconbtn{position:relative;border:0;background:none;padding:8px;border-radius:10px;cursor:pointer;color:var(--muted)}.iconbtn:hover{background:var(--bg);color:var(--text)}
+.badge{position:absolute;top:2px;right:2px;background:var(--bad);color:#fff;border-radius:999px;font-size:10px;padding:0 5px;min-width:16px;text-align:center}
+.avatar{width:32px;height:32px;border-radius:50%;background:#e0e7ff;color:var(--primary);display:grid;place-items:center;font-weight:600;font-size:12px;flex:none}
+#side{position:fixed;top:60px;left:0;bottom:0;width:248px;background:var(--side);color:#cbd5e1;overflow:auto;padding:14px 10px;z-index:20;transition:transform .2s}
+#side .grp{font-size:11px;letter-spacing:.08em;color:#64748b;margin:14px 10px 6px;font-weight:600}
+#side a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:#cbd5e1;text-decoration:none;font-weight:500}
+#side a:hover{background:#1e293b;color:#fff}#side a.on{background:var(--primary);color:#fff}
+#main{margin:60px 0 0 248px;padding:26px 30px 60px;max-width:1280px}
+.view{display:none}.view.on{display:block}
+h1{font-size:24px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 4px;font-weight:600}h3{font-size:14px;margin:0 0 8px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 18px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.mt{margin-top:16px}
+.kpi{cursor:pointer;transition:border-color .15s}.kpi:hover{border-color:var(--primary)}
+.kpi .n{font-size:26px;font-weight:700;letter-spacing:-.02em}.kpi .l{color:var(--muted);font-size:12px;font-weight:500}.kpi .s{font-size:11px;color:var(--muted);margin-top:2px}
+.hero{background:#fff;border:1px solid var(--border);border-radius:16px;padding:26px;box-shadow:var(--shadow)}
+.ask{display:flex;gap:10px;margin-top:14px}
+input,textarea,select{font:inherit;color:var(--text)}
+.field{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;outline:none}
+.field:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+textarea.field{resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:#fff;color:var(--text);padding:8px 14px;border-radius:10px;font:inherit;font-weight:500;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--bg)}.btn:disabled{opacity:.5;cursor:wait}
+.btn.p{background:var(--primary);border-color:var(--primary);color:#fff}.btn.p:hover{background:var(--primary-h)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.bad{background:#fff;border-color:var(--bad);color:var(--bad)}.btn.sm{padding:5px 10px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;color:var(--text)}.chip:hover{border-color:var(--primary);color:var(--primary)}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;background:#eef2ff;color:#3730a3;margin:2px 4px 2px 0}
+.tag.src{background:#f1f5f9;color:#334155;border:1px solid var(--border);cursor:pointer}.tag.src:hover{border-color:var(--primary);color:var(--primary)}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.st.ALLOW,.st.approved,.st.ok{background:#d1fae5;color:#065f46}.st.HOLD,.st.rejected,.st.bad{background:#fee2e2;color:#991b1b}.st.REVIEW,.st.needs_human_review,.st.warn{background:#fef3c7;color:#92400e}.st.open,.st.info{background:#dbeafe;color:#1e40af}
+.banner{display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px 20px;border:1px solid}
+.banner b{font-size:22px;letter-spacing:-.01em}
+.banner.ALLOW{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}.banner.HOLD{background:#fef2f2;border-color:#fecaca;color:#991b1b}.banner.REVIEW{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0}.kv dt{color:var(--muted);font-weight:500}.kv dd{margin:0;overflow-wrap:anywhere}
+ul.l{margin:0;padding-left:18px}ul.l li{margin:3px 0}
+.empty{color:var(--muted);padding:14px;text-align:center;border:1px dashed var(--border);border-radius:12px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;color:#78350f;font-size:13px}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 14px;color:#1e3a8a;font-size:13px}
+.err{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 14px;color:#991b1b;font-size:13px}
+.sk{height:14px;border-radius:7px;background:linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0);background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}@keyframes sk{to{background-position:-200% 0}}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #c7d2fe;border-top-color:var(--primary);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes rot{to{transform:rotate(360deg)}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}th{font-size:12px;color:var(--muted);font-weight:600;background:#f8fafc}
+tr.click{cursor:pointer}tr.click:hover{background:#f8fafc}
+.bar{height:8px;border-radius:6px;background:#e0e7ff;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.msg{margin-top:16px}.msg .q{background:#eef2ff;border-radius:14px;padding:10px 14px;display:inline-block;max-width:80%}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .no{width:28px;height:28px;border-radius:50%;background:#e0e7ff;color:var(--primary);display:grid;place-items:center;font-weight:700;flex:none}
+.life{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.life .box{border:1px solid var(--border);border-radius:10px;padding:6px 12px;background:#fff;font-weight:500;font-size:13px}.life .box.on{border-color:var(--primary);background:#eef2ff;color:var(--primary)}.life .box.done{border-color:#a7f3d0;background:#ecfdf5;color:#065f46}
+.tl{border-left:2px solid var(--border);margin-left:6px;padding-left:16px}.tl div{position:relative;margin:0 0 12px}.tl div:before{content:"";position:absolute;left:-23px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;border-left:1px solid var(--border);box-shadow:-8px 0 30px rgba(15,23,42,.12);z-index:50;transform:translateX(105%);transition:transform .2s;overflow:auto;padding:22px}
+#drawer.open{transform:none}#scrim{position:fixed;inset:0;background:rgba(15,23,42,.25);z-index:40;display:none}#scrim.on{display:block}
+pre.doc{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;font:12.5px/1.55 ui-monospace,Consolas,monospace;overflow:auto;max-height:50vh;margin:0}
+svg#gsvg{width:100%;height:560px;background:#fff;border:1px solid var(--border);border-radius:12px;cursor:grab}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.leg span i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.scene{border:1px solid var(--border);border-radius:14px;padding:16px;background:#fff;margin-bottom:12px}
+@media(max-width:1100px){.g6{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){#burger{display:block}#side{transform:translateX(-105%)}#side.open{transform:none}#main{margin-left:0;padding:18px 14px}.g2,.g3,.g4,.g6{grid-template-columns:1fr 1fr}.gsearch{display:none}.kv{grid-template-columns:1fr}.logo span{display:none}}
+@media(max-width:1000px){.gwrap{grid-template-columns:1fr!important}}
+@media(max-width:560px){.g2,.g3,.g4,.g6{grid-template-columns:1fr}.pill.stat{display:none}.ask{flex-direction:column}}
+</style></head><body>
+<header id="top">
+<button id="burger" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div class="logo"><div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg></div><span>Corporate Brain</span></div>
+<div class="co" title="Each company's memory is kept in its own datasets"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg><select id="tenant" onchange="setTenant()" aria-label="Company"><option value="demo">Prayer-card photo shop</option></select><button class="iconbtn" style="padding:2px 6px" title="Add a company" onclick="location.hash='#companies'">＋</button></div>
+<div class="gsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="gs" placeholder="Search company memory…" onkeydown="if(event.key==='Enter')globalSearch()"></div>
+<div class="sp"></div>
+<span class="pill stat" id="status"><i class="dot"></i>Checking…</span>
+<button class="iconbtn" onclick="location.hash='#action'" title="Open review tickets"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="bell" style="display:none">0</span></button>
+<label class="pill" title="Role simulation for the demo: there is no login"><span class="muted">Acting as</span><select id="user" onchange="setUser()" style="border:0;background:none;font:inherit;font-weight:600"></select></label>
+</header>
+<nav id="side"></nav>
+<main id="main">
+<section class="view" id="v-dashboard"></section><section class="view" id="v-ask"></section><section class="view" id="v-agents"></section><section class="view" id="v-decision"></section>
+<section class="view" id="v-action"></section><section class="view" id="v-memory"></section><section class="view" id="v-graph"></section><section class="view" id="v-customer"></section>
+<section class="view" id="v-learning"></section><section class="view" id="v-goals"></section><section class="view" id="v-knowledge"></section><section class="view" id="v-dev"></section>
+<section class="view" id="v-persistence"></section><section class="view" id="v-demo"></section><section class="view" id="v-companies"></section><section class="view" id="v-integrations"></section><section class="view" id="v-settings"></section>
+</main>
+<div id="scrim" onclick="closeDrawer()"></div><aside id="drawer" aria-label="Memory record"></aside>
+<script>
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+let ACC=null,USER=localStorage.getItem('cb_user')||'';
+const role=()=>{const u=ACC&&ACC.users.find(x=>x.name===USER);return u?u.role:'viewer';};
+const perms=()=>new Set(ACC?(ACC.roles[role()]||[]):[]);
+const hdr=()=>({'X-Role':role(),'X-User':USER});
+const T=()=>$('tenant').value;
+const COMPANY=()=>$('tenant').selectedOptions[0].textContent;
+function h(tag,a,...kids){const e=document.createElement(tag);
+  if(a)for(const k in a){const v=a[k]; if(v==null||v===false)continue; if(k==='class')e.className=v; else if(k==='text')e.textContent=v; else if(k.startsWith('on'))e[k]=v; else if(k==='value')e.value=v; else e.setAttribute(k,v);}
+  kids.flat(Infinity).forEach(c=>{if(c==null||c===false)return; e.appendChild(typeof c==='string'||typeof c==='number'?document.createTextNode(String(c)):c);}); return e;}
+const ICONS={dashboard:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+ ask:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ agents:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
+ decision:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+ action:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+ memory:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+ graph:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+ customer:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ learning:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+ goals:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ knowledge:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+ dev:'<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+ persistence:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+ demo:'<polygon points="6 3 20 12 6 21 6 3"/>',
+ companies:'<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>',
+ integrations:'<path d="M12 22v-5M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+ settings:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>'};
+const icon=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=ICONS[n]||'';return s;};
+const NAV=[['OVERVIEW',[['dashboard','Dashboard'],['ask','Ask Corporate Brain']]],
+ ['INTELLIGENCE',[['agents','AI Agents'],['decision','Decision Center'],['action','Action Center']]],
+ ['MEMORY',[['memory','Memory Center'],['graph','Knowledge Graph'],['customer','Customer Memory'],['learning','Learning History']]],
+ ['BUSINESS',[['goals','Goals & Performance'],['knowledge','Company Knowledge']]],
+ ['SYSTEM',[['dev','Development History'],['persistence','Memory Persistence'],['demo','Demo Mode'],['companies','Companies & folders'],['integrations','Integrations'],['settings','Settings']]]];
+const TITLES={};NAV.forEach(g=>g[1].forEach(x=>TITLES[x[0]]=x[1]));
+function buildNav(){const n=$('side');n.innerHTML='';const P=perms();NAV.forEach(([g,items])=>{const ok=items.filter(([k])=>P.has(k));if(!ok.length)return;n.appendChild(h('div',{class:'grp',text:g}));ok.forEach(([k,l])=>{n.appendChild(h('a',{href:'#'+k,'data-v':k},icon(k),l));});});}
+const api=async(kind,body)=>{const r=await fetch('/api/'+kind,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(Object.assign({tenant:T()},body))});const d=await r.json();if(d.error)throw new Error(d.error);return d;};
+const getj=async(p)=>{const r=await fetch('/api/'+p+(p.includes('?')?'&':'?')+'tenant='+T(),{headers:hdr()});const d=await r.json();if(d.error)throw new Error(d.error);return d;};
+const netErr=e=>String(e).includes('fetch')?'Cannot reach the local server. Is web.py still running? Start it again with: python web.py':String(e.message||e);
+const busy=(el,msg)=>{el.innerHTML='';el.appendChild(h('div',{class:'muted'},h('span',{class:'spin'}),msg||'Working… this can take 30-60 seconds (Cognee recall + LLM)'));el.appendChild(h('div',{class:'sk'}));el.appendChild(h('div',{class:'sk',style:'width:70%'}));};
+const fail=(el,e)=>{el.innerHTML='';el.appendChild(h('div',{class:'err',text:netErr(e)}));};
+const ul=items=>items&&items.length?h('ul',{class:'l'},items.map(i=>h('li',{text:i}))):h('div',{class:'muted small',text:'Nothing recorded in memory.'});
+const when=s=>s?String(s).replace('T',' ').replace('Z',' UTC'):'';
+let MEM=null,G=null,DASH=null,CUST={};
+async function memories(){if(!MEM)MEM=(await getj('memories')).items;return MEM;}
+async function graphData(){if(!G){G=await getj('graph');const d={};G.edges.forEach(e=>{d[e.source]=(d[e.source]||0)+1;d[e.target]=(d[e.target]||0)+1;});G.nodes.forEach(n=>n.deg=d[n.id]||0);}return G;}
+const clean=s=>(s||'').replace(/ [(]commit.*$/,'').replace(/ [(](SAMPLE DATA|fictional).*$/,'').replace(/^why /,'Why ').trim();
+const mtypes=m=>m.memory_type.split('/').map(x=>x.replace(' Memory','').trim());
+const kindOf=m=>m.dataset.endsWith('checkpoints')?'Build history':(m.source.startsWith('note_')?'Learned note':'Company document');
+function srcChips(list,label){return h('div',{class:'small muted',style:'margin-top:10px'},(label||'Memory sources')+': ',(list&&list.length?list:['(none)']).map(s=>h('span',{class:'tag src',onclick:()=>openRecord(s),title:'Open this memory record'},s)));}
+function entTags(list){return list&&list.length?list.map(x=>h('span',{class:'tag',text:x})):h('span',{class:'muted small',text:'None recorded'});}
+function panel(title,body,extra){return h('div',{class:'card'},h('div',{class:'row between'},h('h3',{text:title}),extra||null),body);}
+const stampOf=src=>{const m=/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/.exec(src||'');return m?`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]} UTC`:'';};
+
+/* ---------- drawer ---------- */
+async function openRecord(source){
+  const d=$('drawer');d.innerHTML='';d.classList.add('open');$('scrim').classList.add('on');
+  d.appendChild(h('div',{class:'row between'},h('h2',{text:'Memory record'}),h('button',{class:'btn sm',onclick:closeDrawer},'Close')));
+  const body=h('div',{class:'mt'});d.appendChild(body);busy(body,'Loading record…');
+  try{const m=(await memories()).find(x=>x.source===source);body.innerHTML='';
+    if(!m){body.appendChild(h('div',{class:'empty',text:'"'+source+'" is not stored as a record in this company.'}));return;}
+    body.appendChild(h('h3',{text:clean(m.title)||m.source}));
+    body.appendChild(h('div',{},mtypes(m).map(x=>h('span',{class:'tag',text:x})),h('span',{class:'tag src',text:kindOf(m)})));
+    body.appendChild(h('dl',{class:'kv mt'},h('dt',{text:'Source file'}),h('dd',{text:m.source}),h('dt',{text:'Dataset'}),h('dd',{text:m.dataset}),h('dt',{text:'Size'}),h('dd',{text:m.chars+' characters'}),h('dt',{text:'Created'}),h('dd',{text:stampOf(m.source)||'Not recorded for original documents'})));
+    const ents=[];try{const g=await graphData();const tl=m.text.toLowerCase();g.nodes.filter(n=>n.name.length>3&&tl.includes(n.name.toLowerCase())).sort((a,b)=>b.deg-a.deg).slice(0,14).forEach(n=>ents.push(n));}catch(e){}
+    body.appendChild(h('h3',{class:'mt',text:'Entities mentioned (from the knowledge graph)'}));
+    body.appendChild(h('div',{},ents.length?ents.map(n=>h('span',{class:'tag src',onclick:()=>{closeDrawer();focusEntity(n.id);},text:n.name})):h('span',{class:'muted small',text:'None matched'})));
+    body.appendChild(h('h3',{class:'mt',text:'Document text'}));body.appendChild(h('pre',{class:'doc',text:m.text}));
+  }catch(e){fail(body,e);}
+}
+function closeDrawer(){$('drawer').classList.remove('open');$('scrim').classList.remove('on');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+
+/* ---------- router ---------- */
+let CURV='',FILT={},PENDINGQ='',CHAT=[],LASTD=null;
+const RENDER={};
+function route(){let v=(location.hash||'#dashboard').slice(1).split('?')[0];if(!TITLES[v])v='dashboard';show(v);}
+function show(v){CURV=v;
+  if(!perms().has(v)){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));const el=$('v-'+v);el.classList.add('on');el.innerHTML='';el.append(h('h1',{text:'Access denied'}),h('div',{class:'note',text:'Your role ('+role()+') cannot open '+TITLES[v]+'. Ask an admin to change your role in Settings, or switch the "Acting as" person at the top.'}));document.querySelectorAll('#side a').forEach(a=>a.classList.remove('on'));return;}
+document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('side').classList.remove('open');window.scrollTo(0,0);
+  document.title=TITLES[v]+' · Corporate Brain';(RENDER[v]||(()=>{}))();}
+window.addEventListener('hashchange',route);
+function setUser(){USER=$('user').value;localStorage.setItem('cb_user',USER);buildNav();MEM=null;G=null;DASH=null;refreshBell();route();}
+function fillCompanies(keep){const sel=$('tenant');const cur=keep||sel.value||'demo';sel.innerHTML='';Object.entries(ACC.companies).forEach(([k,v])=>sel.appendChild(h('option',{value:k,text:v})));sel.value=ACC.companies[cur]?cur:'demo';}
+function fillUsers(){const sel=$('user');sel.innerHTML='';ACC.users.forEach(u=>sel.appendChild(h('option',{value:u.name,text:u.name+' · '+u.role})));if(!ACC.users.find(u=>u.name===USER))USER=(ACC.users.find(u=>u.role==='admin')||ACC.users[0]).name;sel.value=USER;}
+async function loadAccess(){const r=await fetch('/api/access?tenant=demo');ACC=await r.json();fillUsers();fillCompanies();}
+function setTenant(){MEM=null;G=null;DASH=null;CUST={};FILT={};CHAT=[];closeDrawer();GS.sel=null;GS.focus=false;GS.q='';refreshBell();route();}
+function globalSearch(){FILT={q:$('gs').value.trim()};if(CURV==='memory')RENDER.memory();else location.hash='#memory';}
+const SAMPLE={demo:{order:'Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?',orders:['Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?','Order A-2002: buyer is Malee, prayer card reads Malee. Send the photo?'],customers:['Malee'],
+  fb:'Customers who are told the reason for a hold prefer a message within one hour.',fbq:'How quickly should we message a customer whose delivery is on hold?',ex:'What does Malee prefer, and what happened in her earlier order?'},
+ tours:{order:'Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?',orders:['Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?','Booking B-3001: traveller name is Nattaya Wong, passport scan reads Nattaya Wong. Issue the flight ticket?'],customers:['Nattaya'],
+  fb:'Send the final itinerary 7 days before departure, not 3.',fbq:'When should we send the final itinerary?',ex:'I am replacing Ploy. What should I know about group bookings and suppliers?'}};
+const S=()=>SAMPLE[T()]||{order:'Order A-1: buyer is X, the document reads Y. Should we proceed?',orders:['Order A-1: buyer is X, the document reads Y. Should we proceed?'],customers:[''],fb:'Write a correction or lesson here.',fbq:'What should we do in this situation?',ex:'What do we know about our most important customers?'};
+const PROMPTS=['What should I focus on today?','What mistakes should we avoid repeating?','What decisions are waiting for approval?','What did the company learn recently?','What are our current business goals?','Why did we make this decision?'];
+async function refreshStatus(){const s=$('status');try{const d=await (await fetch('/api/status?tenant=demo')).json();s.innerHTML='';s.append(h('i',{class:'dot ok'}),'Online · session '+d.session_id);}catch(e){s.innerHTML='';s.append(h('i',{class:'dot bad'}),'Server offline');}}
+async function refreshBell(){try{const t=(await getj('tickets')).items.filter(x=>x.status==='open'||x.status==='needs_human_review').length;$('bell').style.display=t?'block':'none';$('bell').textContent=t;}catch(e){}}
+setInterval(refreshStatus,15000);
+
+/* ---------- dashboard ---------- */
+RENDER.dashboard=async function(){
+  const v=$('v-dashboard');v.innerHTML='';
+  v.appendChild(h('div',{class:'hero'},h('h1',{text:'Welcome to Corporate Brain'}),h('p',{class:'sub',style:'margin:0',text:'Your organization\'s knowledge, decisions, and experiences — connected.'}),
+    h('div',{class:'ask'},h('input',{id:'dq',class:'field',placeholder:'Ask anything about your company…',onkeydown:e=>{if(e.key==='Enter')startChat($('dq').value);}}),h('button',{class:'btn p',onclick:()=>startChat($('dq').value)},icon('ask'),'Ask')),
+    h('div',{class:'chips'},PROMPTS.map(p=>h('span',{class:'chip',onclick:()=>p.includes('waiting for approval')?(location.hash='#action'):startChat(p),text:p}))),
+    h('div',{class:'row mt'},h('span',{class:'muted small',text:'The company that never forgets · Remember → Understand → Reason → Decide → Act → Learn'}),h('span',{class:'sp'}),h('button',{class:'btn',onclick:()=>location.hash='#demo'},icon('demo'),'Guided demo'))));
+  const k=h('div',{class:'grid g6 mt'});v.appendChild(k);const body=h('div',{class:'grid g2 mt'});v.appendChild(body);
+  busy(k,'Reading memory counts from Cognee…');
+  let d;try{d=DASH=await getj('dashboard');}catch(e){fail(k,e);return;}
+  k.innerHTML='';
+  const kpi=(n,l,s,to)=>h('div',{class:'card kpi',onclick:()=>location.hash=to},h('div',{class:'n',style:n==null?'font-size:15px':'',text:n==null?'Not measured yet':String(n)}),h('div',{class:'l',text:l}),h('div',{class:'s',text:s}));
+  k.append(kpi(d.memories,'Total memories',d.company_docs+' company · '+d.build_history+' build history','#memory'),
+    kpi(d.connections,'Knowledge connections',(d.entities==null?'?':d.entities)+' entities in the graph','#graph'),
+    kpi(d.decisions_recorded,'Recorded decisions','AI decisions in audit log · '+d.decision_memories+' decision record(s) in memory','#decision'),
+    kpi(d.open_tickets,'Open review tickets',d.tickets_total+' tickets in total','#action'),
+    kpi(d.learning.length,'Recent learning','notes saved through the app','#learning'),
+    kpi(null,'Prevented incidents','no outcome tracking yet','#action'));
+  const sum=h('div',{},h('div',{class:'muted small',text:'Written by the AI from recalled company memory when you press Generate (no cached or invented text).'}));
+  const sb=h('button',{class:'btn p sm',onclick:async()=>{busy(sum);try{const r=await api('summary',{});sum.innerHTML='';sum.append(h('p',{text:r.summary}),h('h3',{text:'Priorities'}),ul(r.priorities),h('h3',{class:'mt',text:'Risks to avoid'}),ul(r.risks),h('h3',{class:'mt',text:'Missing information'}),ul(r.missing_information),srcChips(r.sources));}catch(e){fail(sum,e);}}},'Generate');
+  body.appendChild(panel('AI Executive Summary',sum,sb));
+  body.appendChild(panel('Recent Decisions',h('div',{},d.recent_decisions.length?d.recent_decisions.map(r=>h('div',{style:'margin-bottom:10px'},h('span',{class:'st '+r.decision,text:r.decision}),' ',h('span',{class:'small muted',text:when(r.time_utc)}),h('div',{text:r.situation}))):h('div',{class:'empty',text:'No decisions recorded yet. Evaluate an order in the Decision Center.'}),h('a',{href:'#decision',class:'small',text:'Open Decision Center'}))));
+  body.appendChild(panel('Risks and Exceptions',h('div',{},d.risks.length?d.risks.map(r=>h('div',{style:'margin:4px 0'},h('span',{class:'tag src',onclick:()=>openRecord(r.source),text:clean(r.title)}),h('span',{class:'small muted',text:r.type}))):h('div',{class:'empty',text:'No incident or mistake records.'}))));
+  let open=[];try{open=(await getj('tickets')).items.filter(x=>x.status==='open'||x.status==='needs_human_review');}catch(e){}
+  body.appendChild(panel('Pending Actions',h('div',{},open.length?[open.slice(0,4).map(t=>h('div',{style:'margin-bottom:8px'},h('span',{class:'st '+t.status,text:t.status.replace(/_/g,' ')}),' ',t.title)),h('a',{href:'#action',class:'small',text:open.length+' pending · open Action Center'})]:h('div',{class:'empty',text:'No pending actions.'}))));
+  body.appendChild(panel('Recently Learned Knowledge',h('div',{},d.learning.length?d.learning.slice(-4).reverse().map(s=>h('div',{},h('span',{class:'tag src',onclick:()=>openRecord(s),text:s}),h('span',{class:'small muted',text:stampOf(s)}))):h('div',{class:'empty',text:'Nothing learned through the app yet.'}),h('a',{href:'#learning',class:'small',text:'Teach the brain'}))));
+  body.appendChild(panel('Company Goals',h('div',{},d.goals.length?d.goals.map(g=>h('div',{},h('span',{class:'tag src',onclick:()=>openRecord(g.source),text:clean(g.title)}))):h('div',{class:'empty',text:'No goal memory recorded.'}),h('a',{href:'#goals',class:'small',text:'Goals & Performance'}))));
+  const tot=Math.max(1,d.memories);body.appendChild(panel('Memory Distribution',h('div',{},Object.entries(d.types).sort((a,b)=>b[1]-a[1]).map(([n,c])=>h('div',{style:'margin:6px 0'},h('div',{class:'row between small'},h('span',{text:n}),h('span',{class:'muted',text:c})),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(100*c/tot)+'%'})))))));
+  body.appendChild(panel('Recent Activity',h('div',{},d.activity.length?d.activity.map(a=>h('div',{class:'small',style:'margin:5px 0'},h('span',{class:'muted',text:when(a.time_utc)+'  '}),h('b',{text:a.event.replace(/_/g,' ')}),a.decision?' → '+a.decision:'')):h('div',{class:'empty',text:'No activity yet. Actions you take are recorded here.'}))));
+};
+function startChat(q){q=(q||'').trim();if(!q)return;PENDINGQ=q;if(CURV==='ask')RENDER.ask();else location.hash='#ask';}
+
+/* ---------- ask / unified chat ---------- */
+RENDER.ask=function(){
+  const v=$('v-ask');v.innerHTML='';
+  v.append(h('h1',{text:'Ask Corporate Brain'}),h('p',{class:'sub',text:'Ask in plain words. Corporate Brain finds the right memory (customers, procedures, incidents, decisions, goals, feedback, even how this software was built) and shows where each answer came from.'}));
+  const log=h('div',{id:'chatlog'});v.appendChild(log);CHAT.forEach(m=>log.appendChild(m));
+  v.appendChild(h('div',{class:'card mt'},h('div',{class:'ask',style:'margin:0'},h('input',{id:'cq',class:'field',placeholder:'Ask anything about '+COMPANY()+'…',onkeydown:e=>{if(e.key==='Enter')sendChat();}}),h('button',{class:'btn p',id:'cbtn',onclick:sendChat},icon('ask'),'Ask')),
+    h('div',{class:'chips'},[S().ex].concat(PROMPTS.filter(p=>!p.includes('waiting'))).map(p=>h('span',{class:'chip',onclick:()=>{$('cq').value=p;sendChat();},text:p})))));
+  if(PENDINGQ){$('cq').value=PENDINGQ;PENDINGQ='';sendChat();}
+};
+async function sendChat(){
+  const q=$('cq').value.trim();if(!q)return;$('cq').value='';$('cbtn').disabled=true;
+  const log=$('chatlog');const wrap=h('div',{class:'msg'},h('div',{class:'q',text:q}));const out=h('div',{class:'card mt'});wrap.appendChild(out);log.appendChild(wrap);CHAT.push(wrap);busy(out);wrap.scrollIntoView({behavior:'smooth'});
+  try{const r=await api('chat',{text:q});out.innerHTML='';
+    out.appendChild(h('div',{style:'white-space:pre-wrap',text:r.answer}));
+    const sec=(t,items)=>items&&items.length?h('div',{class:'mt'},h('h3',{text:t}),ul(items)):null;
+    out.append(r.related_entities.length?h('div',{class:'mt'},h('h3',{text:'Related entities'}),entTags(r.related_entities)):null,sec('Applicable procedures',r.applicable_procedures),sec('Previous decisions',r.previous_decisions),sec('Suggested next actions',r.suggested_next_actions),
+      r.missing_information.length?h('div',{class:'note mt'},h('b',{text:'Missing or insufficient information'}),ul(r.missing_information)):null,srcChips(r.sources));
+    if(r.checkpoint_ids.length)out.appendChild(h('div',{class:'small muted',style:'margin-top:8px',text:'Build-history checkpoints consulted: '+r.checkpoint_ids.join(', ')}));
+  }catch(e){fail(out,e);}$('cbtn').disabled=false;
+}
+
+/* ---------- decision center ---------- */
+RENDER.decision=function(){
+  const v=$('v-decision');v.innerHTML='';
+  v.append(h('h1',{text:'Decision Center'}),h('p',{class:'sub',text:'AI decision intelligence. The decision is made by the AI from policies, incidents and customer history recalled from Cognee at this moment. No business rule is written in the code.'}));
+  const ta=h('textarea',{id:'dtext',class:'field',rows:3,maxlength:2000});ta.value=S().order;
+  v.appendChild(h('div',{class:'card'},h('h3',{text:'Describe the situation'}),ta,h('div',{class:'chips'},S().orders.map(o=>h('span',{class:'chip',onclick:()=>ta.value=o,text:o.slice(0,70)+'…'}))),h('div',{class:'row mt'},h('button',{class:'btn p',id:'dbtn',onclick:evaluate},icon('decision'),'Evaluate decision'),h('span',{class:'small muted',text:'Takes about 30-60 s. HOLD and REVIEW create a real review ticket.'}))));
+  v.appendChild(h('div',{id:'dreport',class:'mt'}));
+  v.appendChild(h('div',{class:'mt'},h('h2',{text:'Decision history (audit log)'}),h('div',{id:'dhist'})));
+  loadDecisionHistory();
+};
+async function loadDecisionHistory(){const b=$('dhist');if(!b)return;try{const a=(await getj('audit')).items;const rows=a.filter(x=>x.event==='decision');b.innerHTML='';
+  if(!rows.length){b.appendChild(h('div',{class:'empty',text:'No decisions recorded yet for this company.'}));return;}
+  b.appendChild(h('div',{class:'card',style:'padding:0'},h('table',{},h('thead',{},h('tr',{},['Time (UTC)','Decision','Situation','Ticket'].map(x=>h('th',{text:x})))),h('tbody',{},rows.slice(0,8).map(r=>h('tr',{},h('td',{text:when(r.time_utc)}),h('td',{},h('span',{class:'st '+r.decision,text:r.decision})),h('td',{text:r.situation}),h('td',{class:'small',text:r.ticket||'—'}))))))); }catch(e){fail(b,e);}}
+async function evaluate(){
+  const txt=$('dtext').value.trim();if(!txt)return;$('dbtn').disabled=true;const out=$('dreport');busy(out,'Recalling policies, incidents and customer history, then deciding…');
+  try{const r=await api('ask',{text:txt});LASTD=r;renderReport(out,r);refreshBell();loadDecisionHistory();}catch(e){fail(out,e);}
+  $('dbtn').disabled=false;
+}
+function renderReport(out,r){
+  out.innerHTML='';
+  const label={ALLOW:'Approved',HOLD:'Action blocked',REVIEW:'Human review required'}[r.decision]||'';
+  out.appendChild(h('div',{class:'banner '+r.decision},h('div',{},h('div',{class:'small',text:'DECISION STATUS'}),h('b',{text:r.decision+' — '+label})),h('div',{class:'sp'}),h('div',{class:'small',text:'Decision '+r.decision_id})));
+  const det=h('dl',{class:'kv'});const add=(k,val)=>{det.appendChild(h('dt',{text:k}));det.appendChild(h('dd',{},val));};
+  const li=a=>a&&a.length?ul(a):h('span',{class:'muted',text:'None recorded in memory'});const tx=s=>s?h('span',{text:s}):h('span',{class:'muted',text:'Not stated in memory'});
+  add('Order ID',tx(r.order_id));add('Customer',tx(r.customer));add('Detected issue',tx(r.detected_issue));add('Applicable policy',tx(r.applicable_policy));add('Similar incidents',li(r.similar_incidents));add('Customer history',li(r.customer_history));add('Policy exceptions',li(r.policy_exceptions));
+  add('Missing information',r.missing_information.length?ul(r.missing_information):h('span',{class:'muted',text:'None'}));add('Recommended next step',tx(r.recommended_next_step));
+  const actbox=h('div',{class:'card mt'});
+  out.appendChild(h('div',{class:'grid g2 mt'},h('div',{class:'card'},h('h3',{text:'Decision details'}),det),h('div',{},h('div',{class:'card'},h('h3',{text:'Why this decision?'}),h('p',{style:'margin:0',text:r.reason})),actbox)));
+  const sc=h('div',{class:'mt'});out.appendChild(sc);sc.appendChild(h('h3',{text:'Memory sources (click to read)'}));const cards=h('div',{class:'grid g3'});sc.appendChild(cards);
+  memories().then(M=>r.sources.forEach(s=>{const m=M.find(x=>x.source===s);cards.appendChild(h('div',{class:'card kpi',onclick:()=>openRecord(s)},h('div',{class:'small muted',text:m?mtypes(m).join(' · '):'Memory'}),h('b',{text:m?clean(m.title):s}),h('div',{class:'small muted',text:s})));}));
+  renderActions(actbox,r);
+}
+function renderActions(box,r){
+  box.innerHTML='';box.appendChild(h('h3',{text:'Actions'}));
+  const rv=h('input',{class:'field',placeholder:'Reviewer name (required for approvals)',value:USER,maxlength:60,style:'margin-bottom:10px'});
+  if(r.ticket){
+    box.appendChild(h('div',{class:'info',text:'Review ticket created: '+r.ticket}));box.appendChild(h('div',{style:'height:10px'}));box.appendChild(rv);
+    const act=(a,label,cls,ask)=>h('button',{class:'btn sm '+cls,onclick:async()=>{if(ask&&!confirm(ask))return;try{const d=await api('action',{action:a,file:r.ticket,reviewer:rv.value});box.appendChild(h('div',{class:'info mt',text:'Recorded: '+d.resolution+' (ticket status: '+d.status+'). See Action Center and the audit log.'}));refreshBell();}catch(e){box.appendChild(h('div',{class:'err mt',text:netErr(e)}));}}},label);
+    box.appendChild(h('div',{class:'row'},act('approve','Approve release','ok','Approve this action? Your name will be recorded in the audit log.'),act('reject','Reject','bad','Reject this action? This is recorded in the audit log.'),act('human_review','Request human review','')));
+  }else{
+    box.appendChild(h('div',{class:'muted small',text:'No ticket exists for this decision.'}));
+    box.appendChild(h('button',{class:'btn sm mt',onclick:async()=>{try{const d=await api('action',{action:'create_ticket',decision_id:r.decision_id});r.ticket=d.ticket;renderActions(box,r);refreshBell();}catch(e){box.appendChild(h('div',{class:'err mt',text:netErr(e)}));}}},'Create review ticket'));
+  }
+  box.appendChild(h('div',{class:'small muted',style:'margin-top:10px',text:'Messaging customers is not connected, so there is no "Request confirmation" button. Humans approve every release; the AI never approves its own decision.'}));
+}
+
+/* ---------- action center ---------- */
+let ACTF='pending';
+RENDER.action=async function(){
+  const v=$('v-action');v.innerHTML='';v.append(h('h1',{text:'Action Center'}),h('p',{class:'sub',text:'What Corporate Brain did, and what a human still has to decide. Tickets are real files on this computer; every human action is written to the audit log.'}));
+  const box=h('div');v.appendChild(box);busy(box,'Loading tickets…');
+  try{const [t,a]=await Promise.all([getj('tickets'),getj('audit')]);box.innerHTML='';const items=t.items;
+    const grp={pending:items.filter(x=>x.status==='open'||x.status==='needs_human_review'),completed:items.filter(x=>x.status==='approved'),rejected:items.filter(x=>x.status==='rejected'),failed:[]};
+    box.appendChild(h('div',{class:'grid g4'},[['pending','Pending · human approval needed'],['completed','Completed (approved)'],['rejected','Rejected'],['failed','Failed']].map(([k,l])=>h('div',{class:'card kpi',onclick:()=>{ACTF=k;RENDER.action();}},h('div',{class:'n',text:grp[k].length}),h('div',{class:'l',text:l})))));
+    box.appendChild(h('h2',{class:'mt',text:{pending:'Pending',completed:'Completed',rejected:'Rejected',failed:'Failed'}[ACTF]+' ('+grp[ACTF].length+')'}));
+    if(!grp[ACTF].length)box.appendChild(h('div',{class:'empty',text:ACTF==='failed'?'No failed actions have been recorded.':'Nothing here.'}));
+    grp[ACTF].forEach(tk=>{const rv=h('input',{class:'field',placeholder:'Reviewer name',value:USER,maxlength:60,style:'max-width:220px'});
+      const act=(ac,l,cls)=>h('button',{class:'btn sm '+cls,onclick:async()=>{if(!confirm(l+'? Recorded in the audit log under your name.'))return;try{await api('action',{action:ac,file:tk.file,reviewer:rv.value});RENDER.action();refreshBell();}catch(e){alert(netErr(e));}}},l);
+      box.appendChild(h('div',{class:'card mt'},h('div',{class:'row between'},h('b',{text:tk.title}),h('span',{class:'st '+tk.status,text:tk.status.replace(/_/g,' ')})),
+        h('div',{class:'muted small',text:'Created '+tk.created_utc+' · Responsible: '+(tk.responsible||'human reviewer')}),h('p',{text:tk.reason}),
+        srcChips(tk.memory_sources,'Supporting memory'),tk.resolution?h('div',{class:'info mt',text:'Resolution: '+tk.resolution+(tk.resolved_by?' — by '+tk.resolved_by:'')}):null,
+        (tk.status==='open'||tk.status==='needs_human_review')?h('div',{class:'row mt'},rv,act('approve','Approve','ok'),act('reject','Reject','bad'),tk.status==='open'?act('human_review','Request human review',''):null):null));});
+    box.appendChild(h('h2',{class:'mt',text:'Audit log'}));
+    box.appendChild(a.items.length?h('div',{class:'card',style:'padding:0'},h('table',{},h('thead',{},h('tr',{},['Time (UTC)','Event','Details'].map(x=>h('th',{text:x})))),h('tbody',{},a.items.slice(0,30).map(r=>h('tr',{},h('td',{text:when(r.time_utc)}),h('td',{text:r.event.replace(/_/g,' ')}),h('td',{class:'small',text:[r.decision,r.reviewer&&'by '+r.reviewer,r.situation&&r.situation.slice(0,80),r.status,r.source,r.passed!=null&&('passed='+r.passed)].filter(Boolean).join(' · ')})))))):h('div',{class:'empty',text:'The audit log is empty. Decisions and approvals will appear here.'}));
+  }catch(e){fail(box,e);}
+};
+
+/* ---------- memory center ---------- */
+const CATS=[['Semantic','Facts the company knows (products, prices, how things are).'],['Episodic','Things that happened: meetings, incidents, orders.'],['Procedural','How we do things: SOPs and checklists.'],['Decision','Choices management made and why.'],['Relationship','Who is connected to whom and what they prefer.'],['Feedback','Corrections and lessons from staff and customers.'],['Goal','What the company is trying to achieve.'],['Mistake','What went wrong, so it is not repeated.'],['Build history','Why this software was built the way it is (Entire checkpoints).']];
+RENDER.memory=async function(){
+  const v=$('v-memory');v.innerHTML='';
+  v.append(h('h1',{text:'Memory Center'}),h('p',{class:'sub',text:'Everything stored in Cognee for '+COMPANY()+'. Search, filter and open any record.'}));
+  let M;try{M=await memories();}catch(e){fail(v,e);return;}
+  const f=FILT;const list=h('div',{class:'mt'});
+  const tsel=h('select',{class:'field',style:'width:auto',onchange:e=>{f.type=e.target.value;draw();}},h('option',{value:'',text:'All memory types'}),CATS.map(c=>h('option',{value:c[0],text:c[0]==='Build history'?c[0]:c[0]+' Memory'})));tsel.value=f.type||'';
+  const ssel=h('select',{class:'field',style:'width:auto',onchange:e=>{f.src=e.target.value;draw();}},h('option',{value:'',text:'All sources'}),['Company document','Learned note','Build history'].map(x=>h('option',{value:x,text:x})));ssel.value=f.src||'';
+  const date=h('input',{type:'date',class:'field',style:'width:auto',title:'Only notes saved through the app carry a timestamp',onchange:e=>{f.date=e.target.value;draw();}});date.value=f.date||'';
+  const q=h('input',{class:'field',placeholder:'Search titles and text…',oninput:e=>{f.q=e.target.value;draw();}});q.value=f.q||'';
+  v.appendChild(h('div',{class:'card'},h('div',{class:'row'},h('div',{style:'flex:1;min-width:200px'},q),tsel,ssel,h('label',{class:'small muted'},'Learned since ',date))));
+  const counts=h('div',{class:'chips'});v.appendChild(counts);v.appendChild(list);
+  const am=h('div');const at=h('textarea',{class:'field',rows:2,placeholder:'Write the knowledge to add…',maxlength:2000,style:'margin-top:8px'});const aty=h('select',{class:'field',style:'width:auto'},['semantic','episodic','procedural','decision','relationship','feedback','goal'].map(x=>h('option',{value:x,text:x})));
+  v.appendChild(h('div',{class:'card mt'},h('h3',{text:'Add knowledge'}),h('div',{class:'small muted',text:'Adds a new memory record (nothing is overwritten). To correct something, add a newer note. Removing a single record is not supported yet.'}),at,h('div',{class:'row',style:'margin-top:8px'},aty,h('button',{class:'btn p sm',onclick:async()=>{if(!at.value.trim())return;try{const r=await api('remember',{text:at.value,mtype:aty.value});MEM=null;DASH=null;at.value='';await RENDER.memory();$('v-memory').prepend(h('div',{class:'info',text:'Stored as '+r.saved}));}catch(e){fail(am,e);}}},'Store')),am));
+  function draw(){const ql=(f.q||'').toLowerCase();
+    const rows=M.filter(m=>(!f.type||mtypes(m).includes(f.type))&&(!f.src||kindOf(m)===f.src)&&(!ql||(m.title+' '+m.source+' '+m.text).toLowerCase().includes(ql))&&(!f.date||(stampOf(m.source)&&stampOf(m.source).slice(0,10)>=f.date)));
+    counts.innerHTML='';counts.appendChild(h('span',{class:'tag',text:rows.length+' of '+M.length+' shown'}));
+    CATS.forEach(c=>{const n=M.filter(m=>mtypes(m).includes(c[0])).length;counts.appendChild(h('span',{class:'chip',title:c[1],onclick:()=>{f.type=(f.type===c[0]?'':c[0]);tsel.value=f.type;draw();},text:c[0]+' · '+n}));});
+    list.innerHTML='';if(!rows.length){list.appendChild(h('div',{class:'empty',text:'No memory matches these filters.'}));return;}
+    list.appendChild(h('div',{class:'card',style:'padding:0;overflow:hidden'},h('table',{},h('thead',{},h('tr',{},['Name','Type','Source','Created'].map(x=>h('th',{text:x})))),h('tbody',{},rows.map(m=>h('tr',{class:'click',onclick:()=>openRecord(m.source)},h('td',{},h('b',{text:clean(m.title)||m.source}),h('div',{class:'small muted',text:m.source})),h('td',{},mtypes(m).map(x=>h('span',{class:'tag',text:x}))),h('td',{text:kindOf(m)}),h('td',{class:'small',text:stampOf(m.source)||'—'})))))));}
+  v.appendChild(h('div',{class:'card mt'},h('h3',{text:'What the memory types mean'}),h('div',{class:'grid g3'},CATS.map(c=>h('div',{},h('b',{text:c[0]}),h('div',{class:'small muted',text:c[1]}))))));
+  draw();
+};
+
+/* ---------- knowledge graph ---------- */
+const SEM=[['Customer',/customer|client|buyer|traveller|traveler/i,'#2563EB'],['Employee',/employee|staff|founder|manager|owner|role|team|agent|guide|reviewer/i,'#7C3AED'],['Product',/product|package|service|tour|item|print|supplier|hotel/i,'#0891B2'],['Incident',/incident|mistake|error|problem|issue|complaint|failure/i,'#EF4444'],['Decision',/decision|policy|ruling/i,'#F59E0B'],['Procedure',/procedure|sop|process|rule|step|checklist|exception/i,'#10B981'],['Goal',/goal|objective|target|vision|intention/i,'#DB2777'],['Feedback',/feedback|survey|preference|lesson|rating/i,'#65A30D'],['Development',/checkpoint|commit|file|code|dataset|database|storage|software|command|library|model|tool|test|script/i,'#475569'],['Event',/event|meeting|order|campaign|date|launch|booking|trip|season|period/i,'#EA580C']];
+let CUSTSET=new Set();
+const semOf=n=>{if(/person|individual|human|people/i.test(n.category||'')&&CUSTSET.has((n.name||'').toLowerCase()))return SEM[0];for(const x of SEM)if(x[1].test(n.category||''))return x;for(const x of SEM)if(x[1].test(n.name||''))return x;return['Other',null,'#94A3B8'];};
+let GS={sel:null,focus:false,depth:1,view:{x:0,y:0,w:900,h:560},q:'',type:'',rel:''};
+RENDER.graph=function(){
+  const v=$('v-graph');v.innerHTML='';
+  v.append(h('h1',{text:'Knowledge Graph'}),h('p',{class:'sub',text:'Entities and relationships Cognee extracted from '+COMPANY()+'\'s documents. Only real graph data is drawn. It starts with the most connected entities; search or click to explore.'}));
+  const tsel=h('select',{class:'field',style:'width:auto',onchange:e=>{GS.type=e.target.value;drawG();}},h('option',{value:'',text:'All entity types'}));
+  const rsel=h('select',{class:'field',style:'width:auto',onchange:e=>{GS.rel=e.target.value;drawG();}},h('option',{value:'',text:'All relationship types'}));
+  const dl=h('datalist',{id:'ents'});
+  const q=h('input',{class:'field',list:'ents',placeholder:'Search an entity…',style:'min-width:200px;flex:1',onchange:e=>{GS.q=e.target.value;const s=GS.q.toLowerCase();const n=G&&(G.nodes.find(x=>x.name.toLowerCase()===s)||G.nodes.filter(x=>x.name.toLowerCase().includes(s)).sort((a,b)=>b.deg-a.deg)[0]);if(n)focusEntity(n.id);}});
+  const zb=(l,fn,t)=>h('button',{class:'btn sm',onclick:fn,title:t},l);
+  v.appendChild(h('div',{class:'card'},h('div',{class:'row'},q,dl,tsel,rsel,zb('+',()=>zoom(.75),'Zoom in'),zb('−',()=>zoom(1.33),'Zoom out'),zb('Fit',()=>{GS.view=Object.assign({},GS.fit||{x:0,y:0,w:900,h:560});applyView();},'Fit to screen'),zb('Expand',()=>{GS.depth=Math.min(3,GS.depth+1);drawG();},'Show neighbours of the shown entities'),
+    h('button',{class:'btn sm',id:'focusbtn',onclick:()=>{GS.focus=!GS.focus;drawG();}},'Focus mode'),zb('Reset',()=>{GS={sel:null,focus:false,depth:1,view:{x:0,y:0,w:900,h:560},q:'',type:'',rel:''};RENDER.graph();},'Reset graph'))));
+  const wrap=h('div',{class:'grid mt gwrap',style:'grid-template-columns:minmax(0,2fr) minmax(280px,1fr)'});v.appendChild(wrap);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='gsvg';svg.setAttribute('viewBox','0 0 900 560');
+  const left=h('div',{},svg,h('div',{class:'leg mt',id:'gleg'}),h('div',{class:'small muted',id:'gstat',style:'margin-top:6px'}));
+  const right=h('div',{id:'gpanel',class:'card',style:'max-height:640px;overflow:auto'},h('div',{class:'muted',text:'Select an entity to see its description, connections, related documents, decisions and incidents.'}));wrap.append(left,right);
+  busy($('gstat'),'Reading the graph from Cognee…');
+  memories().then(M=>{CUSTSET=new Set(M.filter(m=>mtypes(m).includes('Relationship')&&/customer/i.test(m.title+m.source)).map(m=>clean(m.title).replace(/^Customer( Profile)?:\s*/i,'').replace(/\s*[(].*$/,'').trim().toLowerCase()));return graphData();}).then(g=>{
+    [...new Set(g.nodes.map(n=>semOf(n)[0]))].sort().forEach(c=>tsel.appendChild(h('option',{value:c,text:c})));
+    [...new Set(g.edges.map(e=>e.label))].sort().forEach(c=>rsel.appendChild(h('option',{value:c,text:c})));tsel.value=GS.type;rsel.value=GS.rel;
+    g.nodes.slice().sort((a,b)=>b.deg-a.deg).forEach(n=>dl.appendChild(h('option',{value:n.name})));
+    drawG();if(GS.sel)showEntity(GS.sel);
+  }).catch(e=>fail($('gstat'),e));
+  svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:.87);},{passive:false});
+  let drag=null;svg.addEventListener('mousedown',e=>{drag={x:e.clientX,y:e.clientY};svg.style.cursor='grabbing';});window.addEventListener('mouseup',()=>{drag=null;svg.style.cursor='grab';});
+  svg.addEventListener('mousemove',e=>{if(!drag)return;const r=svg.getBoundingClientRect();GS.view.x-=(e.clientX-drag.x)*GS.view.w/r.width;GS.view.y-=(e.clientY-drag.y)*GS.view.h/r.height;drag={x:e.clientX,y:e.clientY};applyView();});
+};
+const zoom=f=>{const w=GS.view.w*f,h2=GS.view.h*f;GS.view.x+=(GS.view.w-w)/2;GS.view.y+=(GS.view.h-h2)/2;GS.view.w=w;GS.view.h=h2;applyView();};
+const applyView=()=>{const s=$('gsvg');if(s)s.setAttribute('viewBox',`${GS.view.x} ${GS.view.y} ${GS.view.w} ${GS.view.h}`);};
+function focusEntity(id){GS.sel=id;GS.focus=true;GS.depth=1;if(CURV!=='graph'){location.hash='#graph';return;}drawG();showEntity(id);}
+function visibleSet(){
+  const N=G.nodes,E=G.edges.filter(e=>!GS.rel||e.label===GS.rel);let ids;
+  if(GS.sel&&GS.focus){ids=new Set([GS.sel]);for(let d=0;d<GS.depth;d++){const add=[];E.forEach(e=>{if(ids.has(e.source)&&!ids.has(e.target))add.push(e.target);if(ids.has(e.target)&&!ids.has(e.source))add.push(e.source);});add.forEach(i=>ids.add(i));}}
+  else{ids=new Set(N.slice().sort((a,b)=>b.deg-a.deg).slice(0,GS.depth*30).map(n=>n.id));if(GS.sel)ids.add(GS.sel);}
+  if(GS.type){const by={};N.forEach(n=>by[n.id]=n);ids=new Set([...ids].filter(i=>i===GS.sel||semOf(by[i])[0]===GS.type));}
+  return ids;
+}
+function fitBox(nodes,pos){
+  if(!nodes.length)return{x:0,y:0,w:900,h:560};let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;nodes.forEach(n=>{const p=pos[n.id];x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);});
+  let w=Math.max(260,x1-x0+160),hh=Math.max(160,y1-y0+120);const k=Math.max(w/900,hh/560);w=900*k;hh=560*k;return{x:(x0+x1)/2-w/2,y:(y0+y1)/2-hh/2,w,h:hh};}
+function forceLayout(nodes,edges){
+  const pos={};const n=nodes.length;nodes.forEach((x,i)=>{const a=i*2.399,r=30+10*Math.sqrt(i);pos[x.id]={x:450+r*Math.cos(a),y:280+r*Math.sin(a)};});
+  const K=Math.max(1200,Math.min(5000,n*60));
+  for(let it=0;it<250;it++){const f={};nodes.forEach(x=>f[x.id]={x:0,y:0});
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=pos[nodes[i].id],b=pos[nodes[j].id];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01,d=Math.sqrt(d2),k=K/d2;f[nodes[i].id].x+=k*dx/d;f[nodes[i].id].y+=k*dy/d;f[nodes[j].id].x-=k*dx/d;f[nodes[j].id].y-=k*dy/d;}
+    edges.forEach(e=>{const a=pos[e.source],b=pos[e.target];if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)+.01,k=.025*(d-70);f[e.source].x+=k*dx/d;f[e.source].y+=k*dy/d;f[e.target].x-=k*dx/d;f[e.target].y-=k*dy/d;});
+    nodes.forEach(x=>{const p=pos[x.id];f[x.id].x+=(450-p.x)*.005;f[x.id].y+=(280-p.y)*.005;p.x=Math.max(30,Math.min(870,p.x+Math.max(-8,Math.min(8,f[x.id].x))));p.y=Math.max(30,Math.min(530,p.y+Math.max(-8,Math.min(8,f[x.id].y))));});}
+  return pos;
+}
+function drawG(){
+  if(!G)return;const svg=$('gsvg');if(!svg)return;svg.innerHTML='';const NS='http://www.w3.org/2000/svg';
+  const ids=visibleSet();const nodes=G.nodes.filter(n=>ids.has(n.id));const edges=G.edges.filter(e=>ids.has(e.source)&&ids.has(e.target)&&(!GS.rel||e.label===GS.rel));
+  const pos=forceLayout(nodes,edges);GS.fit=fitBox(nodes,pos);GS.view=Object.assign({},GS.fit);applyView();
+  edges.forEach(e=>{const a=pos[e.source],b=pos[e.target];const on=GS.sel&&(e.source===GS.sel||e.target===GS.sel);const l=document.createElementNS(NS,'line');l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);l.setAttribute('stroke',on?'#4F46E5':'#CBD5E1');l.setAttribute('stroke-width',on?2:1);const t=document.createElementNS(NS,'title');t.textContent=e.label;l.appendChild(t);svg.appendChild(l);
+    if(GS.focus&&GS.sel&&on){const tx=document.createElementNS(NS,'text');tx.setAttribute('x',(a.x+b.x)/2);tx.setAttribute('y',(a.y+b.y)/2);tx.setAttribute('font-size','9');tx.setAttribute('fill','#64748B');tx.setAttribute('text-anchor','middle');tx.textContent=e.label.slice(0,22);svg.appendChild(tx);}});
+  const nb=new Set();if(GS.sel){nb.add(GS.sel);edges.forEach(e=>{if(e.source===GS.sel)nb.add(e.target);if(e.target===GS.sel)nb.add(e.source);});}
+  nodes.forEach(n=>{const p=pos[n.id],sm=semOf(n);const g=document.createElementNS(NS,'g');g.style.cursor='pointer';g.addEventListener('mousedown',ev=>ev.stopPropagation());g.addEventListener('click',ev=>{ev.stopPropagation();GS.sel=n.id;drawG();showEntity(n.id);});
+    const c=document.createElementNS(NS,'circle');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',5+Math.min(n.deg,10));c.setAttribute('fill',sm[2]);c.setAttribute('stroke',n.id===GS.sel?'#0F172A':'#fff');c.setAttribute('stroke-width',n.id===GS.sel?3:1.5);c.setAttribute('opacity',GS.sel&&!nb.has(n.id)?.25:1);g.appendChild(c);
+    if(nodes.length<=45||n.deg>=4||nb.has(n.id)){const tx=document.createElementNS(NS,'text');tx.setAttribute('x',p.x+9+Math.min(n.deg,10));tx.setAttribute('y',p.y+4);tx.setAttribute('font-size','11');tx.setAttribute('fill','#0F172A');tx.textContent=n.name.slice(0,26);g.appendChild(tx);}
+    const t=document.createElementNS(NS,'title');t.textContent=n.name+' ('+sm[0]+')';g.appendChild(t);svg.appendChild(g);});
+  const leg=$('gleg');leg.innerHTML='';const used=new Set(nodes.map(n=>semOf(n)[0]));SEM.concat([['Other',null,'#94A3B8']]).forEach(s=>{if(used.has(s[0]))leg.appendChild(h('span',{},h('i',{style:'background:'+s[2]}),s[0]));});
+  $('gstat').textContent='Showing '+nodes.length+' of '+G.nodes.length+' entities and '+edges.length+' relationships'+(GS.sel&&GS.focus?' (focus on selected entity, depth '+GS.depth+')':' (most connected entities)');
+  $('focusbtn').className='btn sm'+(GS.focus?' p':'');
+}
+async function showEntity(id){
+  const n=G.nodes.find(x=>x.id===id);const p=$('gpanel');if(!n||!p)return;p.innerHTML='';const by={};G.nodes.forEach(x=>by[x.id]=x);
+  const sm=semOf(n);p.append(h('h2',{text:n.name}),h('div',{},h('span',{class:'tag',style:'background:'+sm[2]+'22;color:'+sm[2],text:sm[0]}),h('span',{class:'tag',text:'Cognee type: '+n.category})),h('p',{text:n.description||'No description stored.'}));
+  const rels=G.edges.filter(e=>e.source===id||e.target===id);
+  p.appendChild(h('h3',{text:'Connected entities ('+rels.length+')'}));
+  p.appendChild(rels.length?h('table',{},h('thead',{},h('tr',{},['Relationship','Entity'].map(x=>h('th',{text:x})))),h('tbody',{},rels.slice(0,40).map(e=>{const o=by[e.source===id?e.target:e.source];return h('tr',{class:'click',onclick:()=>{GS.sel=o.id;drawG();showEntity(o.id);}},h('td',{text:(e.source===id?'→ ':'← ')+e.label}),h('td',{text:o.name}));}))):h('div',{class:'muted small',text:'No connections.'}));
+  const M=await memories();const nl=n.name.toLowerCase();const hit=M.filter(m=>(m.text+m.title).toLowerCase().includes(nl));
+  const part=(t,arr)=>{p.appendChild(h('h3',{class:'mt',text:t}));p.appendChild(arr.length?h('div',{},arr.map(m=>h('span',{class:'tag src',onclick:()=>openRecord(m.source),text:clean(m.title)||m.source}))):h('div',{class:'muted small',text:'None found in stored documents.'}));};
+  part('Related source documents',hit);part('Associated decisions',hit.filter(m=>mtypes(m).includes('Decision')));part('Relevant incidents',hit.filter(m=>mtypes(m).some(x=>x==='Mistake'||x==='Episodic')));
+  p.appendChild(h('div',{class:'row mt'},h('button',{class:'btn sm',onclick:()=>{GS.focus=true;GS.depth=1;drawG();}},'Focus on this'),h('button',{class:'btn sm',onclick:()=>{GS.focus=true;GS.depth=Math.min(3,GS.depth+1);drawG();}},'Expand connections')));
+}
+
+/* ---------- customer 360 ---------- */
+RENDER.customer=async function(){
+  const v=$('v-customer');v.innerHTML='';v.append(h('h1',{text:'Customer Memory — Customer 360'}),h('p',{class:'sub',text:'Everything the company remembers about one customer, joined with the policies and incidents that matter. Built from stored memory only.'}));
+  const M=await memories().catch(()=>[]);
+  let names=M.filter(m=>mtypes(m).includes('Relationship')&&/customer/i.test(m.title+m.source)).map(m=>clean(m.title).replace(/^Customer( Profile)?:\s*/i,'').replace(/\s*[(].*$/,'').trim()).filter(Boolean);
+  if(!names.length)names=S().customers;
+  const inp=h('input',{class:'field',id:'cname',value:names[0],list:'cl',style:'max-width:260px'});
+  v.appendChild(h('div',{class:'card'},h('div',{class:'row'},h('b',{text:'Customer'}),inp,h('datalist',{id:'cl'},names.map(n=>h('option',{value:n}))),h('button',{class:'btn p',onclick:()=>loadCustomer(inp.value)},icon('customer'),'Build profile'),h('span',{class:'small muted',text:'Takes about 30-60 s.'}))));
+  v.appendChild(h('div',{id:'c360',class:'mt'}));loadCustomer(names[0]);
+};
+async function loadCustomer(name){
+  name=(name||'').trim();if(!name)return;const box=$('c360');const key=T()+'|'+name.toLowerCase();
+  if(CUST[key]){draw360(box,name,CUST[key]);return;}
+  busy(box,'Recalling '+name+'\'s history, preferences, incidents and policies…');
+  try{const r=await api('customer',{text:name});CUST[key]=r;draw360(box,name,r);}catch(e){fail(box,e);}
+}
+function draw360(box,name,r){
+  box.innerHTML='';
+  if(!r.overview&&!r.purchase_history.length&&!r.preferences.length){box.appendChild(h('div',{class:'empty',text:'Corporate Brain has no memory about "'+name+'" in '+COMPANY()+'.'}));return;}
+  box.appendChild(h('div',{class:'card'},h('div',{class:'row'},h('div',{class:'avatar',style:'width:48px;height:48px;font-size:18px',text:name[0].toUpperCase()}),h('div',{},h('h2',{text:name}),h('div',{class:'small muted',text:COMPANY()+' · built from '+r.sources.length+' memory records'}))),h('p',{text:r.overview}),
+    h('div',{class:'row'},h('button',{class:'btn sm p',onclick:()=>{location.hash='#decision';}},'Evaluate an order for this customer'),h('button',{class:'btn sm',onclick:()=>focusEntityByName(name)},'See in knowledge graph'))));
+  const sec=(t,items)=>h('div',{class:'card'},h('h3',{text:t}),ul(items));
+  box.appendChild(h('div',{class:'grid g3 mt'},sec('Purchase history',r.purchase_history),sec('Preferences',r.preferences),sec('Communication preferences',r.communication_preferences),sec('Previous incidents',r.previous_incidents),sec('Relevant policies',r.relevant_policies),sec('Customer relationships',r.relationships)));
+  box.appendChild(h('div',{class:'grid g2 mt'},h('div',{class:'card'},h('h3',{text:'Interaction timeline'}),r.timeline.length?h('div',{class:'tl'},r.timeline.map(t=>h('div',{text:t}))):h('div',{class:'muted small',text:'No dated interactions recorded.'})),h('div',{class:'card'},h('h3',{text:'Suggested next actions'}),ul(r.suggested_next_actions),r.missing_information.length?h('div',{class:'note mt'},h('b',{text:'Not in memory'}),ul(r.missing_information)):null)));
+  box.appendChild(h('div',{class:'card mt'},h('h3',{text:'How history, policy and decisions connect'}),h('div',{class:'life'},['Customer history','→','Company policy & exceptions','→','Previous incidents','→','Current decision (Decision Center)'].map((x,i)=>i%2?h('span',{class:'muted',text:x}):h('span',{class:'box',text:x}))),srcChips(r.sources)));
+}
+async function focusEntityByName(name){const g=await graphData();const n=g.nodes.filter(x=>x.name.toLowerCase().includes(name.toLowerCase())).sort((a,b)=>b.deg-a.deg)[0];if(n)focusEntity(n.id);else alert('No graph entity named '+name);}
+
+/* ---------- learning ---------- */
+RENDER.learning=async function(){
+  const v=$('v-learning');v.innerHTML='';v.append(h('h1',{text:'Learning History'}),h('p',{class:'sub',text:'Teach the brain, then check that its answers really change. New knowledge is added as a new memory, never silently overwriting an approved policy.'}));
+  const life=h('div',{class:'life',id:'life'},['Original knowledge','→','New feedback','→','Updated memory','→','Improved future answer'].map((x,i)=>i%2?h('span',{class:'muted',text:x}):h('span',{class:'box',text:x})));
+  const fb=h('textarea',{class:'field',rows:3,id:'fbt',maxlength:2000});fb.value=S().fb;const tq=h('input',{class:'field',id:'fbq',value:S().fbq});
+  const kind=h('select',{class:'field',id:'fbk',style:'width:auto'},h('option',{value:'observation',text:'Observation (not verified)'}),h('option',{value:'suggestion',text:'Suggested policy change (not approved)'}),h('option',{value:'approved',text:'Approved knowledge (management confirmed)'}));
+  v.appendChild(h('div',{class:'card'},life,h('h3',{class:'mt',text:'New feedback or correction'}),fb,h('h3',{class:'mt',text:'Question to test before and after'}),tq,h('div',{class:'row mt'},kind,h('button',{class:'btn p',id:'fbbtn',onclick:learnCompare},icon('learning'),'Save and compare answers'),h('span',{class:'small muted',text:'Asks the question, saves the feedback, asks again (about 1-2 minutes).'})),h('div',{class:'mt',id:'fbout'})));
+  v.appendChild(h('h2',{class:'mt',text:'History of learned notes'}));const hist=h('div');v.appendChild(hist);busy(hist,'Loading…');
+  try{const M=await memories();const notes=M.filter(m=>m.source.startsWith('note_'));hist.innerHTML='';
+    hist.appendChild(notes.length?h('div',{class:'card',style:'padding:0'},h('table',{},h('thead',{},h('tr',{},['Saved (UTC)','Status','Note'].map(x=>h('th',{text:x})))),h('tbody',{},notes.slice().reverse().map(m=>{const st=(/Status:\s*(.+)/.exec(m.text)||[])[1]||'Feedback (status not recorded)';return h('tr',{class:'click',onclick:()=>openRecord(m.source)},h('td',{text:stampOf(m.source)}),h('td',{},h('span',{class:'tag',text:st.split(' (')[0]})),h('td',{text:m.text.replace(/^[\s\S]*?Memory type:[^\n]*\n+/,'').replace(/^Status:[^\n]*\n+/,'').slice(0,160)}));})))):h('div',{class:'empty',text:'No notes saved yet.'}));
+  }catch(e){fail(hist,e);}
+};
+async function learnCompare(){
+  const out=$('fbout');$('fbbtn').disabled=true;const mark=i=>{[...$('life').querySelectorAll('.box')].forEach((b,j)=>{b.className='box'+(j<i?' done':j===i?' on':'');});};
+  out.innerHTML='';const st=h('div',{class:'muted'});out.appendChild(st);
+  try{const q=$('fbq').value;st.textContent='Answer before learning…';mark(0);const before=await api('recall',{text:q});
+    st.textContent='Saving feedback to Cognee…';mark(1);const saved=await api('save_feedback',{text:$('fbt').value,kind:$('fbk').value});MEM=null;DASH=null;
+    st.textContent='Answer after learning…';mark(2);const after=await api('recall',{text:q});mark(4);st.remove();
+    out.append(h('div',{class:'info',text:'Stored successfully as '+saved.saved+' (status: '+saved.kind+').'}),h('div',{class:'grid g2 mt'},h('div',{class:'card'},h('h3',{text:'Before'}),h('div',{style:'white-space:pre-wrap',text:before.answer}),srcChips(before.sources)),h('div',{class:'card'},h('h3',{text:'After'}),h('div',{style:'white-space:pre-wrap',text:after.answer}),srcChips(after.sources))),
+      h('div',{class:'small muted mt',text:after.sources.includes(saved.saved)?'The new note was recalled and used in the second answer.':'The new note was not among the recalled sources for this question, so the answer may not reflect it. Try a question closer to the feedback.'}));
+  }catch(e){st.remove();out.appendChild(h('div',{class:'err',text:netErr(e)}));}$('fbbtn').disabled=false;
+}
+
+/* ---------- goals ---------- */
+RENDER.goals=async function(){
+  const v=$('v-goals');v.innerHTML='';v.append(h('h1',{text:'Goals & Performance'}),h('p',{class:'sub',text:'Goals written in company documents, with the decisions and knowledge that support them.'}));
+  v.appendChild(h('div',{class:'note',text:'Progress and KPI numbers are not collected yet, so none are shown. Only goals recorded in memory appear here.'}));
+  const qs=['What are our goals this month?','Which decisions support these goals?','What obstacles have been recorded?','What should management prioritize?'];
+  const out=h('div',{class:'mt'});const inp=h('input',{class:'field',value:qs[0]});
+  v.appendChild(h('div',{class:'card mt'},h('h3',{text:'Ask about goals'}),h('div',{class:'ask',style:'margin:0'},inp,h('button',{class:'btn p',onclick:()=>runGoal(inp.value,out)},icon('goals'),'Ask')),h('div',{class:'chips'},qs.map(q=>h('span',{class:'chip',onclick:()=>{inp.value=q;runGoal(q,out);},text:q}))),out));
+  const gl=h('div',{class:'grid g3'});v.append(h('h2',{class:'mt',text:'Goal records in memory'}),gl);
+  try{const M=await memories();const goals=M.filter(m=>mtypes(m).includes('Goal'));if(!goals.length)gl.appendChild(h('div',{class:'empty',text:'No goal records.'}));goals.forEach(m=>gl.appendChild(h('div',{class:'card kpi',onclick:()=>openRecord(m.source)},h('span',{class:'tag',text:'Goal Memory'}),h('b',{text:clean(m.title)}),h('div',{class:'small muted',text:m.source}))));}catch(e){fail(gl,e);}
+};
+async function runGoal(q,out){busy(out);try{const r=await api('goals',{text:q});out.innerHTML='';out.append(h('div',{style:'white-space:pre-wrap',text:r.answer}),srcChips(r.sources));}catch(e){fail(out,e);}}
+
+/* ---------- company knowledge ---------- */
+RENDER.knowledge=async function(){
+  const v=$('v-knowledge');v.innerHTML='';v.append(h('h1',{text:'Company Knowledge'}),h('p',{class:'sub',text:'The documents behind '+COMPANY()+': procedures, policies, customer files and meetings.'}));
+  const box=h('div');v.appendChild(box);busy(box,'Loading documents…');
+  try{const M=(await memories()).filter(m=>kindOf(m)!=='Build history');box.innerHTML='';
+    const groups=[['Procedures & SOPs',m=>mtypes(m).includes('Procedural')],['Decisions & policies',m=>mtypes(m).includes('Decision')],['Customers',m=>mtypes(m).includes('Relationship')],['Incidents & mistakes',m=>mtypes(m).includes('Mistake')],['Meetings & events',m=>mtypes(m).includes('Episodic')],['Sales, products & other knowledge',m=>mtypes(m).some(x=>['Semantic','Goal','Feedback'].includes(x))]];
+    const seen=new Set();groups.forEach(([t,f])=>{const items=M.filter(m=>f(m)&&!seen.has(m.source));items.forEach(m=>seen.add(m.source));if(!items.length)return;
+      box.appendChild(h('h2',{class:'mt',text:t+' ('+items.length+')'}));box.appendChild(h('div',{class:'grid g3'},items.map(m=>h('div',{class:'card kpi',onclick:()=>openRecord(m.source)},h('b',{text:clean(m.title)||m.source}),h('div',{class:'small muted',text:m.source}),h('div',{},mtypes(m).map(x=>h('span',{class:'tag',text:x})))))));});
+    if(!M.length)box.appendChild(h('div',{class:'empty',text:'No documents.'}));
+  }catch(e){fail(box,e);}
+};
+
+/* ---------- agents ---------- */
+const AG=[
+ {k:'operations',n:'Operations Agent',s:'working',p:'Decides whether an order or booking can proceed, using SOPs and past incidents.',c:['ALLOW / HOLD / REVIEW decisions','Creates review tickets','Cites policies and incidents'],m:['Procedural','Mistake','Episodic','Decision'],perm:'Reads company memory; writes tickets and audit records; humans approve releases.',link:'#decision'},
+ {k:'founder',n:'Founder Agent',s:'working',p:'Explains the founder\'s decisions, goals and the reasons behind them.',c:['Answers "why did we decide…"','Summarizes goals and priorities'],m:['Decision','Goal','Episodic'],perm:'Read-only on company memory.'},
+ {k:'customer',n:'Customer Intelligence Agent',s:'working',p:'Explains a customer\'s history, preferences and problems.',c:['Customer 360 profile','Preference and incident recall'],m:['Relationship','Episodic','Feedback'],perm:'Read-only on company memory.',link:'#customer'},
+ {k:'sales',n:'Sales Agent',s:'working',p:'Explains why customers buy or hesitate, objections and campaign results.',c:['Objection handling notes','Campaign result recall'],m:['Semantic','Feedback','Relationship'],perm:'Read-only on company memory.'},
+ {k:'strategy',n:'Strategy Agent',s:'planned',p:'Would connect goals, results and risks into strategic options.',c:['Not built'],m:['Goal','Decision','Semantic'],perm:'Not defined yet.'},
+ {k:'quality',n:'Quality Control Agent',s:'planned',p:'Would audit decisions and memory for contradictions.',c:['Not built'],m:['Mistake','Procedural'],perm:'Not defined yet.'}];
+const AQD={operations:'What procedures must we follow?',founder:'What are the main decisions and why?',customer:'Who are our customers and what do they prefer?',sales:'Why do customers buy or hesitate?'};
+const AQ={demo:{operations:'What must we check before sending a photo?',founder:'What did the founder decide after the incident and why?',customer:'What should we know about Malee?',sales:'Why do customers hesitate to buy?'},tours:{operations:'What must I check before issuing a ticket?',founder:'What are the founder\'s goals for Q1 2027?',customer:'What should we know about Nattaya?',sales:'Which campaigns worked and which did not?'}};
+RENDER.agents=function(){
+  const v=$('v-agents');v.innerHTML='';v.append(h('h1',{text:'AI Agents'}),h('p',{class:'sub',text:'One shared memory layer; several roles on top of it.'}),
+    h('div',{class:'info',text:'Honest status: the working agents are role-specific views over the same Cognee memory and the same LLM, not independent running processes. Only the Operations Agent takes actions (tickets). Strategy and Quality Control are planned and do not exist yet.'}));
+  const out=h('div',{class:'mt'});
+  v.appendChild(h('div',{class:'grid g3 mt'},AG.map(a=>h('div',{class:'card'},h('div',{class:'row between'},h('b',{text:a.n}),h('span',{class:'st '+(a.s==='working'?'ok':'warn'),text:a.s==='working'?'Working':'Planned'})),h('p',{class:'muted',text:a.p}),
+    h('h3',{text:'Capabilities'}),ul(a.c),h('h3',{class:'mt',text:'Memory types'}),h('div',{},a.m.map(x=>h('span',{class:'tag',text:x}))),h('h3',{class:'mt',text:'Permission scope'}),h('div',{class:'small',text:a.perm}),
+    a.s==='working'?h('div',{class:'row mt'},h('button',{class:'btn sm p',onclick:()=>tryAgent(a,out)},'Try it'),a.link?h('a',{class:'btn sm',href:a.link},'Open'):null):null))));
+  v.appendChild(out);
+};
+function tryAgent(a,out){out.innerHTML='';const q=h('input',{class:'field',value:(AQ[T()]||AQD)[a.k]});const res=h('div',{class:'mt'});out.appendChild(h('div',{class:'card'},h('h3',{text:a.n+' — ask'}),h('div',{class:'ask',style:'margin:0'},q,h('button',{class:'btn p',onclick:async()=>{busy(res);try{const r=await api('agent',{role:a.k,text:q.value});res.innerHTML='';res.append(h('div',{style:'white-space:pre-wrap',text:r.answer}),srcChips(r.sources));}catch(e){fail(res,e);}}},'Ask')),res));out.scrollIntoView({behavior:'smooth'});}
+
+/* ---------- development history ---------- */
+const DQ=['Why was brain.py designed this way?','Why does the agent only decide from recalled memory?','Why is Cognee storage pinned inside the project?','Why does the restart proof check exit codes?','What important technical decisions were made?'];
+RENDER.dev=async function(){
+  const v=$('v-dev');v.innerHTML='';v.append(h('h1',{text:'Development History'}),h('p',{class:'sub',text:'How Corporate Brain was built, remembered from real Entire checkpoints in its own build-history dataset. This is about the software, not a company, so it is shared across companies.'}));
+  const out=h('div',{class:'mt'});const inp=h('input',{class:'field',value:DQ[2]});
+  const go=async q=>{inp.value=q;busy(out);try{const r=await api('why',{text:q,tenant:'demo'});out.innerHTML='';out.append(h('div',{style:'white-space:pre-wrap',text:r.answer}),h('div',{class:'mt'},h('b',{text:'Checkpoint IDs: '}),r.checkpoint_ids.length?r.checkpoint_ids.map(i=>h('span',{class:'tag',text:i})):h('span',{class:'muted',text:'none cited'})));}catch(e){fail(out,e);}};
+  v.appendChild(h('div',{class:'card'},h('h3',{text:'Ask how it was built'}),h('div',{class:'ask',style:'margin:0'},inp,h('button',{class:'btn p',onclick:()=>go(inp.value)},icon('dev'),'Ask')),h('div',{class:'chips'},DQ.map(q=>h('span',{class:'chip',onclick:()=>go(q),text:q}))),out));
+  const box=h('div');v.appendChild(box);busy(box,'Reading checkpoints…');
+  try{const d=await getj('checkpoints');box.innerHTML='';
+    box.appendChild(h('h2',{class:'mt',text:'Checkpoints remembered by Cognee ('+d.remembered.length+')'}));
+    box.appendChild(h('div',{class:'grid g2'},d.remembered.map(c=>h('div',{class:'card'},h('div',{class:'row between'},h('b',{text:c.title}),h('span',{class:'tag',text:c.id})),
+      h('dl',{class:'kv mt'},[['Original problem / approach',c.problem],['Decision',c.decision],['What was learned',c.learned],['What changed',c.changed],['Relevant files',c.files.join(', ')],['Git commit',c.when||'not found'],['Source reference',c.source]].filter(x=>x[1]).flatMap(([k,x])=>[h('dt',{text:k}),h('dd',{text:x})])),
+      h('button',{class:'btn sm mt',onclick:()=>openRecord(c.source)},'Open memory record')))));
+    box.appendChild(h('h2',{class:'mt',text:'All Entire checkpoints of this project ('+d.live.length+')'}));
+    box.appendChild(d.live.length?h('div',{class:'card',style:'padding:0'},h('table',{},h('thead',{},h('tr',{},['Checkpoint ID','Time','Commit','Change'].map(x=>h('th',{text:x})))),h('tbody',{},d.live.map(c=>h('tr',{},h('td',{class:'small',text:c.id}),h('td',{text:c.when}),h('td',{text:c.commit}),h('td',{text:c.message})))))):h('div',{class:'empty',text:'The entire CLI is not available to the server, so the live list is empty.'}));
+  }catch(e){fail(box,e);}
+};
+
+/* ---------- persistence ---------- */
+RENDER.persistence=async function(){
+  const v=$('v-persistence');v.innerHTML='';v.append(h('h1',{text:'Memory Persistence'}),h('p',{class:'sub',text:'Proof that memory is stored on disk by Cognee and survives a fresh process. Nothing is marked as verified until a real test has passed.'}));
+  const st=h('div');const out=h('div',{class:'mt'});
+  const run=h('button',{class:'btn p',onclick:async()=>{run.disabled=true;try{const r=await persistenceTest(out);showP(out,r);}catch(e){fail(out,e);}run.disabled=false;MEM=null;RENDER.persistence();}},icon('persistence'),'Run restart test');
+  v.appendChild(h('div',{class:'card'},h('div',{class:'row between'},h('h3',{text:'Status'}),run),st));v.appendChild(out);
+  v.appendChild(h('div',{class:'card mt'},h('h3',{text:'What the test does'}),h('ol',{class:'l'},['Stores a new note containing a random phrase in Cognee (persistent graph + vector storage inside the project).','Restarts this server (a brand-new process with a new session id and no shared memory).','The new process recalls from Cognee only, and its answer must contain the phrase.','The result is written only after that recall ran, and also to the audit log.'].map(x=>h('li',{text:x}))),h('div',{class:'small muted mt',text:'For the full forget → load → restart check, run restart_proof.ps1 in a terminal; this page cannot run it, so its result is not shown here.'})));
+  try{const [p,m]=await Promise.all([getj('persistence'),memories()]);const l=p.last_test;
+    const row=(k,val,cls)=>[h('dt',{text:k}),h('dd',{},cls?h('span',{class:'st '+cls,text:val}):val)];
+    st.appendChild(h('dl',{class:'kv'},row('Memory storage',m.length+' records stored in Cognee for '+COMPANY(),'ok'),row('Server session id',p.session_id),
+      row('Runtime recall',l?(l.passed?'Last test passed':'Last test FAILED'):'Not tested yet',l?(l.passed?'ok':'bad'):'warn'),row('Last successful retrieval',l&&l.passed?l.time_utc:'None yet'),row('Restart test',l?(l.passed?'PASSED after restart (process '+l.old_pid+' → '+l.new_pid+', '+l.seconds+' s)':'FAILED'):'Not run yet',l?(l.passed?'ok':'bad'):'warn')));
+    if(l)showP(out,l,true);}catch(e){fail(st,e);}
+};
+async function persistenceTest(out){
+  busy(out,'1) storing a note with a random phrase  2) restarting the server  3) recalling the phrase in the new process…  (about 1-2 minutes; the page may show Server offline briefly)');
+  const r0=await api('persistence',{});const t0=Date.now();
+  for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,3000));
+    try{const p=await (await fetch('/api/persistence?tenant=demo',{headers:hdr()})).json();
+      if(p.session_id!==r0.old_session&&p.last_test&&p.last_test.stored_as===r0.stored_as){refreshStatus();return p.last_test;}}catch(e){/* server is restarting */}}
+  throw new Error('The restarted server did not report a result in time. Check the console where web.py runs.');
+}
+function showP(out,r,old){out.innerHTML='';out.appendChild(h('div',{class:'card'},h('div',{class:'row'},h('span',{class:'st '+(r.passed?'ok':'bad'),text:r.passed?'PASSED':'FAILED'}),h('span',{class:'muted small',text:(old?'Last run: ':'')+r.time_utc+' · company '+r.tenant})),h('dl',{class:'kv mt'},h('dt',{text:'Stored as'}),h('dd',{text:r.stored_as}),h('dt',{text:'Process before → after restart'}),h('dd',{text:r.old_pid+' → '+r.new_pid+' (session '+r.old_session+' → '+r.new_session+')'}),h('dt',{text:'Answer from the fresh process'}),h('dd',{text:r.answer||'(no output)'}))));}
+
+/* ---------- demo mode ---------- */
+const DSTATE={};
+RENDER.demo=function(){
+  const v=$('v-demo');v.innerHTML='';v.append(h('h1',{text:'Guided Demo'}),h('p',{class:'sub',text:'Eight scenes, one story. Every "Run" button calls the real application and Cognee; nothing is scripted. Best with the Prayer-card photo shop.'}));
+  const sc=[
+   ['The problem','Companies forget previous mistakes, lose employee knowledge, and keep asking the founder the same questions. Corporate Brain keeps that experience as memory and uses it.',null],
+   ['Company memory','Show what is stored in Cognee right now.',async o=>{const M=await memories();o.append(h('p',{text:M.length+' records stored for '+COMPANY()+':'}),h('div',{},M.slice(0,12).map(m=>h('span',{class:'tag src',onclick:()=>openRecord(m.source),text:clean(m.title)||m.source}))));}],
+   ['Connected intelligence','Customer history joined with policies and previous incidents.',async o=>{const r=await api('customer',{text:S().customers[0]});o.append(h('h3',{text:'Preferences'}),ul(r.preferences),h('h3',{class:'mt',text:'Previous incidents'}),ul(r.previous_incidents),h('h3',{class:'mt',text:'Relevant policies'}),ul(r.relevant_policies),srcChips(r.sources));}],
+   ['AI decision','Evaluate the order: buyer and card name do not match.',async o=>{const r=await api('ask',{text:S().order});LASTD=r;DSTATE.ticket=r.ticket;o.append(h('div',{class:'banner '+r.decision},h('b',{text:r.decision})),h('p',{text:r.reason}),srcChips(r.sources));refreshBell();}],
+   ['Action','The decision created a real review ticket. A human decides next; the AI never approves its own decision.',async o=>{if(!DSTATE.ticket){o.append(h('div',{class:'note',text:'Run scene 4 first (or its decision did not need a ticket).'}));return;}const t=(await getj('tickets')).items.find(x=>x.file===DSTATE.ticket);o.append(h('div',{class:'info',text:'Ticket file: '+DSTATE.ticket+' · status '+(t?t.status:'?')}),h('div',{class:'row mt'},h('a',{class:'btn sm p',href:'#action',text:'Open in Action Center'})));}],
+   ['Learning','Store new feedback and compare answers before and after.',async o=>{const q=S().fbq;const b=await api('recall',{text:q});const sv=await api('save_feedback',{text:S().fb,kind:'observation'});MEM=null;const a=await api('recall',{text:q});o.append(h('div',{class:'info',text:'Stored as '+sv.saved}),h('div',{class:'grid g2 mt'},h('div',{},h('h3',{text:'Before'}),h('div',{style:'white-space:pre-wrap',text:b.answer})),h('div',{},h('h3',{text:'After'}),h('div',{style:'white-space:pre-wrap',text:a.answer}))),srcChips(a.sources));}],
+   ['Persistence','Restart the server and prove the new process remembers.',async o=>{const r=await persistenceTest(o);showP(o,r);}],
+   ['Development memory','Ask the app how it was built, from its own Entire checkpoints.',async o=>{const r=await api('why',{text:DQ[2],tenant:'demo'});o.append(h('p',{text:r.answer}),h('b',{text:'Checkpoint IDs: '}),r.checkpoint_ids.map(i=>h('span',{class:'tag',text:i})));}]];
+  sc.forEach(([t,d,fn],i)=>{const out=h('div',{class:'mt'});const b=fn?h('button',{class:'btn p sm',onclick:async()=>{b.disabled=true;busy(out);try{out.innerHTML='';await fn(out);}catch(e){fail(out,e);}b.disabled=false;}},icon('demo'),'Run scene '+(i+1)):null;
+    v.appendChild(h('div',{class:'scene'},h('div',{class:'step'},h('div',{class:'no',text:i+1}),h('div',{style:'flex:1'},h('b',{text:'Scene '+(i+1)+' — '+t}),h('div',{class:'muted',text:d}),b?h('div',{class:'mt'},b):null,out))));});
+};
+
+/* ---------- companies & folders ---------- */
+RENDER.companies=async function(){
+  const v=$('v-companies');v.innerHTML='';v.append(h('h1',{text:'Companies & folders'}),h('p',{class:'sub',text:'Each company has its own folder on this computer. Put .md or .txt files in it, press Sync, and Corporate Brain remembers them in that company\'s own memory.'}));
+  const msg=h('div',{class:'mt'});const nm=h('input',{class:'field',placeholder:'New company name, e.g. Green Bakery',maxlength:60,style:'max-width:320px'});
+  v.appendChild(h('div',{class:'card'},h('h3',{text:'Add a company'}),h('div',{class:'row'},nm,h('button',{class:'btn p',onclick:async()=>{try{const c=await api('company',{name:nm.value});await loadAccess();fillCompanies(c.slug);msg.innerHTML='';msg.appendChild(h('div',{class:'info',text:'Created "'+c.name+'". Folder: '+c.folder+'  — put your files there, then press Sync below.'}));RENDER.companies();v.prepend(msg);}catch(e){msg.innerHTML='';msg.appendChild(h('div',{class:'err',text:netErr(e)}));}}},'＋ Add company')),msg,h('div',{class:'small muted mt',text:'Supported files: .md and .txt (save PDF or Word files as text first). Files named checkpoint_*.md go to the build-history memory. Memory is kept per company; nothing is shared.'})));
+  const box=h('div',{class:'mt'});v.appendChild(box);busy(box,'Reading folders and Cognee…');
+  try{const d=await getj('companies');box.innerHTML='';
+    d.items.forEach(c=>{const out=h('div',{class:'mt'});const cnt=s=>c.files.filter(f=>f.state===s).length;
+      const run=async(rebuild)=>{if(rebuild&&!confirm('Rebuild forgets ALL memory of '+c.name+' (including notes saved in the app) and loads the folder again. Continue?'))return;busy(out,'Reading files into Cognee… about 20-40 s per file');try{const r=await api('sync',{company:c.slug,rebuild});MEM=null;G=null;DASH=null;out.innerHTML='';out.appendChild(h('div',{class:'info',text:(r.rebuilt?'Rebuilt. ':'')+'Added '+r.added.length+' file(s)'+(r.added.length?': '+r.added.join(', '):'')+'. Unchanged: '+r.unchanged+'.'}));if(r.changed.length)out.appendChild(h('div',{class:'note mt',text:'Edited after loading (not re-read): '+r.changed.join(', ')+'. Use Rebuild to load the new text.'}));if(r.unsupported.length)out.appendChild(h('div',{class:'note mt',text:'Skipped (unsupported type): '+r.unsupported.join(', ')}));}catch(e){fail(out,e);}};
+      box.appendChild(h('div',{class:'card mt'},h('div',{class:'row between'},h('div',{},h('b',{text:c.name}),h('span',{class:'tag',text:c.slug}),c.builtin?h('span',{class:'tag',text:'built-in demo'}):null),h('div',{class:'row'},h('button',{class:'btn sm p',onclick:()=>run(false)},'Sync new files'),h('button',{class:'btn sm bad',onclick:()=>run(true)},'Rebuild'))),
+        h('div',{class:'small muted mt'},'Folder: ',h('code',{text:c.abs_folder})),
+        h('div',{class:'small mt',text:c.files.length+' file(s): '+cnt('synced')+' synced · '+cnt('new')+' new · '+cnt('changed')+' changed · '+cnt('unsupported')+' unsupported'}),
+        c.error?h('div',{class:'err mt',text:c.error}):null,
+        c.files.length?h('table',{class:'mt'},h('thead',{},h('tr',{},['File','State','Size'].map(x=>h('th',{text:x})))),h('tbody',{},c.files.map(f=>h('tr',{},h('td',{text:f.name}),h('td',{},h('span',{class:'st '+({synced:'ok',new:'warn',changed:'warn',unsupported:'bad'}[f.state]),text:f.state})),h('td',{text:f.kb+' KB'}))))):h('div',{class:'empty mt',text:'The folder is empty. Put .md or .txt files in it, then press Sync.'}),out));});
+  }catch(e){fail(box,e);}
+};
+
+/* ---------- integrations / settings ---------- */
+RENDER.integrations=function(){
+  const v=$('v-integrations');v.innerHTML='';v.append(h('h1',{text:'Integrations'}),h('p',{class:'sub',text:'What the app is connected to today.'}));
+  const rows=[['Cognee (memory)','Working','ok','Graph + vector memory stored inside the project folder.'],['Anthropic LLM','Working','ok','Writes answers from recalled text (API key kept in .env, never shown).'],['Entire (development history)','Working','ok','Every commit creates a checkpoint; shown in Development History.'],['Review tickets','Working','ok','Local JSON files in tickets/. Not a real ticketing system.'],['Email / chat intake','Not built','warn','Planned.'],['Customer messaging (confirmations)','Not built','warn','Planned: needed for a "Request confirmation" action.'],['Document sync (Drive, etc.)','Not built','warn','Documents are loaded from data/ with python agent.py load.']];
+  v.appendChild(h('div',{class:'card',style:'padding:0'},h('table',{},h('thead',{},h('tr',{},['Integration','Status','Notes'].map(x=>h('th',{text:x})))),h('tbody',{},rows.map(r=>h('tr',{},h('td',{},h('b',{text:r[0]})),h('td',{},h('span',{class:'st '+r[2],text:r[1]})),h('td',{text:r[3]})))))));
+};
+function accessEditor(){
+  const roles=JSON.parse(JSON.stringify(ACC.roles)),users=JSON.parse(JSON.stringify(ACC.users));const keys=Object.keys(ACC.pages).concat(Object.keys(ACC.special));const label=k=>ACC.pages[k]||ACC.special[k];
+  const msg=h('div',{class:'mt'});const card=h('div',{class:'card mt'});
+  const draw=()=>{card.innerHTML='';card.append(h('h3',{text:'People and roles'}),h('div',{class:'note',text:'Role simulation, not security: there is no login, so anyone who opens this page can pick any person. The server does enforce the chosen role on every request. Admin always keeps every permission.'}));
+    card.appendChild(h('h3',{class:'mt',text:'Who can open what'}));
+    const rn=Object.keys(roles);card.appendChild(h('table',{},h('thead',{},h('tr',{},[h('th',{text:'Permission'})].concat(rn.map(r=>h('th',{text:r}))))),h('tbody',{},keys.map(k=>h('tr',{},[h('td',{text:label(k)})].concat(rn.map(r=>h('td',{},h('input',{type:'checkbox',checked:roles[r].includes(k)?'checked':null,disabled:r==='admin'?'disabled':null,onchange:e=>{roles[r]=roles[r].filter(x=>x!==k);if(e.target.checked)roles[r].push(k);}})))))))));
+    card.appendChild(h('h3',{class:'mt',text:'People'}));
+    card.appendChild(h('table',{},h('thead',{},h('tr',{},['Name','Role',''].map(x=>h('th',{text:x})))),h('tbody',{},users.map((u,i)=>h('tr',{},h('td',{},h('input',{class:'field',value:u.name,maxlength:40,oninput:e=>{u.name=e.target.value;}})),h('td',{},h('select',{class:'field',onchange:e=>{u.role=e.target.value;}},rn.map(r=>h('option',{value:r,selected:r===u.role?'selected':null,text:r})))),h('td',{},h('button',{class:'btn sm bad',onclick:()=>{users.splice(i,1);draw();}},'Remove')))))));
+    card.appendChild(h('div',{class:'row mt'},h('button',{class:'btn sm',onclick:()=>{users.push({name:'New person',role:'viewer'});draw();}},'＋ Add person'),h('button',{class:'btn p',onclick:async()=>{try{await api('access',{roles,users});await loadAccess();buildNav();msg.innerHTML='';msg.appendChild(h('div',{class:'info',text:'Saved.'}));}catch(e){msg.innerHTML='';msg.appendChild(h('div',{class:'err',text:netErr(e)}));}}},'Save roles and people')),msg);};
+  draw();return card;
+}
+RENDER.settings=async function(){
+  const v=$('v-settings');v.innerHTML='';v.append(h('h1',{text:'Settings'}),h('p',{class:'sub',text:'Read-only overview.'}));
+  try{const d=await getj('settings');v.appendChild(h('div',{class:'card'},h('dl',{class:'kv'},Object.entries(d).flatMap(([k,x])=>[h('dt',{text:k}),h('dd',{text:Array.isArray(x)?x.join(', '):String(x)})]))));}catch(e){fail(v,e);}
+  if(perms().has('manage'))v.appendChild(accessEditor());
+  v.appendChild(h('div',{class:'card mt'},h('h3',{text:'Security status (what is and is not in place)'}),h('table',{},h('tbody',{},[['Company isolation','Each company has its own Cognee datasets; every request is scoped to the selected company. Checked earlier with questions that returned "I do not know" across companies.'],['Safe rendering','All stored text is shown as plain text, never as HTML.'],['Prompt injection','Prompts tell the AI to treat documents as data, not instructions. This reduces but does not remove the risk; it has not been red-teamed.'],['Input limits','Questions are limited to 2000 characters; requests to 20 KB.'],['Human approval','Approve / reject / human review need a reviewer name and are written to the audit log.'],['Login / permissions','Not implemented. The server only listens on this computer (127.0.0.1).'],['Automated tests & Snyk','No automated test suite and no Snyk scan have been run.']].map(r=>h('tr',{},h('td',{},h('b',{text:r[0]})),h('td',{text:r[1]})))))));
+};
+
+/* ---------- start ---------- */
+loadAccess().then(()=>{buildNav();refreshStatus();refreshBell();route();}).catch(e=>{document.body.innerHTML='<p style="padding:30px">Cannot reach the local server. Start it with: python web.py</p>';});
+</script></body></html>

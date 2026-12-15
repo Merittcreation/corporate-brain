@@ -1,4 +1,5 @@
 # Incident Report #001 (SAMPLE DATA - fictional company)
+Memory type: Episodic Memory / Mistake Memory
 
 Company: Lotus Gift Studio (fictional)
 Date: 2026-11-03
