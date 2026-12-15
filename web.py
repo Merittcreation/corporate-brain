@@ -25,7 +25,7 @@ h1{margin-bottom:.2rem}.sub{color:#666;margin-top:0}
 section{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1.2rem 0}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem}
 button{margin-top:.5rem;padding:.5rem 1rem;font:inherit;cursor:pointer}
-table{table-layout:auto;border-collapse:collapse;width:100%;margin:.4rem 0}th,td{word-break:break-word;font-size:.9rem;border:1px solid #ddd;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#f0f0f0}table.kv th{width:9rem}h3{margin:.6rem 0 .2rem}.chip{display:inline-block;background:#e8eefc;color:#1e3a8a;border-radius:10px;padding:1px 8px;margin:1px 3px 1px 0;font-size:.8rem}.fileinfo{color:#666;font-size:.8rem}a{color:#1d4ed8}h4{margin:.8rem 0 .2rem}pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
+table{table-layout:auto;border-collapse:collapse;width:100%;margin:.4rem 0}th,td{overflow-wrap:break-word;word-break:normal;font-size:.9rem;border:1px solid #ddd;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#f0f0f0}table.kv th{width:9rem}h3{margin:.6rem 0 .2rem}.chip{display:inline-block;background:#e8eefc;color:#1e3a8a;border-radius:10px;padding:1px 8px;margin:1px 3px 1px 0;font-size:.8rem}.fileinfo{color:#666;font-size:.8rem}a{color:#1d4ed8}h4{margin:.8rem 0 .2rem}#o4{white-space:normal;background:none;padding:0}#o4 td:nth-child(2),#o4 th:nth-child(2){white-space:nowrap}#o4 td:nth-child(3){min-width:7rem}pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
 .HOLD{color:#b00020;font-weight:700}.ALLOW{color:#0a7d2c;font-weight:700}
 </style></head><body>
 <h1>Corporate Brain</h1>
@@ -169,7 +169,13 @@ async function go(kind,qid,oid){
         (d.ticket?'\\nReview ticket: '+d.ticket:'')));
     } else if(kind==='feedback'){
       o.textContent='Saved to memory as '+d.saved+'. Ask the Recall box about it.';
-    } else if(kind==='recall'||kind==='relations'||kind==='goals'){
+    } else if(kind==='relations'){
+      o.innerHTML=''; const sub=document.createElement('b'); sub.textContent=d.rows.length+' connections for '+document.getElementById(qid).value; o.appendChild(sub);
+      if(d.rows.length){const t=document.createElement('table'); const hr=document.createElement('tr');
+        ['Connected to','Type','Relationship','What memory says'].forEach(h=>{const x=document.createElement('th');x.textContent=h;hr.appendChild(x);}); t.appendChild(hr);
+        d.rows.forEach(r=>{const tr=document.createElement('tr'); [r.entity,r.kind,r.relationship,r.detail].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);}); t.appendChild(tr);}); o.appendChild(t);}
+      const s=document.createElement('div'); s.className='fileinfo'; s.textContent='Memory sources: '+(d.sources.join(', ')||'(none)'); o.appendChild(s);
+    } else if(kind==='recall'||kind==='goals'){
       o.textContent=d.answer+'\\n\\nMemory sources: '+(d.sources.join(', ')||'(none)');
     }
   }catch(e){o.textContent=(String(e).includes('fetch')?'Cannot reach the local server - is web.py still running? Start it again with: python web.py':'Error: '+e);}
@@ -189,8 +195,8 @@ def run_recall(text: str, tenant: str) -> dict:
 
 
 def run_relations(text: str, tenant: str) -> dict:
-    answer, sources = LOOP.run_until_complete(agent.relations(tenant, text))
-    return {"answer": answer, "sources": sources}
+    rows, sources = LOOP.run_until_complete(agent.relations(tenant, text))
+    return {"rows": [r.model_dump() for r in rows], "sources": sources}
 
 
 def run_goals(text: str, tenant: str) -> dict:

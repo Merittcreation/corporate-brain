@@ -101,8 +101,9 @@ async def answer_from_memory(tenant: str, question: str, system_prompt: str = RE
 
 RELATIONS_PROMPT = (
     "From ONLY the company memory provided, list how the given person, product, employee or event "
-    "is connected to other customers, employees, products and events, one connection per line, "
-    "each with what the memory says about it. If the memory shows no connections, say so."
+    "is connected to other customers, employees, products, suppliers and events. Return one row per "
+    "connection with: entity, kind, relationship (short phrase) and detail (what the memory says). "
+    "Return no rows if the memory shows no connections. Do not invent connections."
 )
 GOALS_PROMPT = (
     "From ONLY the company memory provided, state the company's goals, vision and intentions, who owns "
@@ -111,9 +112,30 @@ GOALS_PROMPT = (
 )
 
 
-async def relations(tenant: str, entity: str) -> tuple[str, list[str]]:
-    """Relationship Memory: how an entity connects to others (uses Cognee's graph context)."""
-    return await answer_from_memory(tenant, f"Everything connected to: {entity}", RELATIONS_PROMPT)
+class Relation(BaseModel):
+    entity: str  # the other customer / employee / product / event
+    kind: str  # customer, employee, product, event, supplier, document ...
+    relationship: str  # how it is connected to the asked entity
+    detail: str  # what the memory says about this connection
+
+
+class RelationTable(BaseModel):
+    rows: list[Relation] = []
+
+
+async def relations(tenant: str, entity: str) -> tuple[list[Relation], list[str]]:
+    """Relationship Memory: a table of how an entity connects to others (Cognee graph context)."""
+    question = f"Everything connected to: {entity}"
+    memory = await brain.recall(tenant, question)
+    if not memory["texts"]:
+        raise SystemExit("No memory recalled from Cognee. Run `python agent.py load` first.")
+    from cognee.infrastructure.llm.LLMGateway import LLMGateway
+
+    prompt = "COMPANY MEMORY:\n" + "\n---\n".join(memory["texts"]) + f"\n\nENTITY:\n{entity}"
+    out = await LLMGateway.acreate_structured_output(
+        text_input=prompt, system_prompt=RELATIONS_PROMPT, response_model=RelationTable
+    )
+    return out.rows, memory["sources"]
 
 
 async def goals(tenant: str, focus: str = "") -> tuple[str, list[str]]:
@@ -180,7 +202,8 @@ async def main() -> None:
             if not a.situation:
                 p.error(f"`{a.command}` needs text")
             if a.command == "relations":
-                answer, sources = await relations(a.tenant, a.situation)
+                rows, sources = await relations(a.tenant, a.situation)
+                answer = "\n".join(f"- {r.entity} [{r.kind}] -- {r.relationship}: {r.detail}" for r in rows) or "(no connections in memory)"
             else:
                 mtype = "feedback" if a.command == "feedback" else a.type
                 print("Remembered as", await brain.add_note(a.tenant, a.situation, mtype))
