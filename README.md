@@ -31,20 +31,25 @@ order situation ──ask──► Cognee recall (chunks + graph context, scoped
 
 ## Run
 ```powershell
-copy .env.example .env      # then put your real key in .env (never commit it)
-pip install -r requirements.txt
+copy .env.example .env      # fill in your own LLM key (never commit .env)
+pip install -r requirements.txt   # cognee; the anthropic provider also needs the `anthropic` package
 python agent.py load
 python agent.py ask "Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?"
 python agent.py forget      # wipe the tenant's memory
 ```
-Restart proof (load, exit, fresh process answers from disk): `.\restart_proof.ps1`
+Restart proof (forget, load, exit, then fresh processes answer from disk): `.\restart_proof.ps1`
 
 Dev-only plumbing check, **no LLM, no decision, not the product**: `python agent.py ask "..." --dev-lexical`
 (Cognee CHUNKS_LEXICAL keyword search).
 
+Note: if you change the embedding model, delete `.cognee_system/` and `.data_storage/` first; Cognee refuses to mix vector sizes.
+
 ## What is real vs. not done
-Real: Cognee remember/recall/forget wrapper, per-tenant datasets, CLI, runtime recall, ticket file output.
-Needs an LLM key to run end to end (Cognee's graph building and the decision both use it).
-Not done: real ticketing integration (tickets are local JSON), a UI, re-remembering on changed files
-(`forget` then `load`), automated tests, multi-user auth beyond Cognee defaults.
-Status of verification is stated in the hand-over report of each commit/checkpoint; nothing here is claimed tested unless run.
+**Run for real** (Anthropic LLM, local fastembed embeddings, fictional data), 2026-12-15:
+- `load` remembered `incident_001.md` and `sop_004.md` into dataset `demo_docs`.
+- Buyer Malee / card Somsri -> **HOLD**, sources incident_001.md + sop_004.md, ticket JSON written (title/description produced by the LLM from the recalled SOP).
+- Buyer Malee / card Malee -> **ALLOW**, same sources, no ticket.
+- Restart proof: see the result recorded in the commit/checkpoint for `restart_proof.ps1`.
+
+**Not done:** real ticketing integration (tickets are local JSON), a UI, automatic re-ingest of changed files
+(`forget` then `load`), automated tests, auth beyond Cognee defaults, only two sample documents.
