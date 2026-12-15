@@ -51,14 +51,39 @@ python agent.py feedback "Correction: ..."              # Feedback Memory (store
 python agent.py goals "December"                        # Goal Memory
 python agent.py load --tenant tours                     # second demo company: tour agency, loads data/tours/
 python agent.py ask "Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?" --tenant tours
-python web.py               # simple local web page: http://127.0.0.1:8000 (switch demo company at the top)
+python web.py               # the web app: http://127.0.0.1:8000 (company selector at the top)
 ```
+**Important:** Cognee's embedded graph database is single-process. While `web.py` is running, `python agent.py ...` in another terminal cannot open it ("Could not set lock on file"). Stop the web server first, or use the web app.
+
 Restart proof (forget, load, exit, then fresh processes answer from disk): `.\restart_proof.ps1`
 
 Dev-only plumbing check, **no LLM, no decision, not the product**: `python agent.py ask "..." --dev-lexical`
 (Cognee CHUNKS_LEXICAL keyword search).
 
 Note: if you change the embedding model, delete `.cognee_system/` and `.data_storage/` first; Cognee refuses to mix vector sizes.
+
+## Web app (enterprise shell)
+`python web.py` serves `web_ui.html`: a left sidebar (Overview, Intelligence, Memory, Business, System) and a top bar (company selector, global search, server status, ticket bell).
+Every number and answer comes from Cognee, the audit log or the ticket files; metrics that are not measured say "Not measured yet".
+
+| Page | What it does (all real, no scripted results) |
+|---|---|
+| Dashboard | KPIs from Cognee + audit log, AI executive summary (on demand), recent decisions, risks, pending tickets, learning, goals, distribution, activity |
+| Ask Corporate Brain | one chat box: recalls company memory (and build history when relevant), shows entities, procedures, previous decisions, next actions, missing information and clickable sources |
+| Decision Center | ALLOW / HOLD / REVIEW report (order, issue, policy, similar incidents, customer history, exceptions, missing info, next step), source cards, review ticket, human approve / reject / request review (reviewer name required, audited) |
+| Action Center | tickets by status, resolutions, audit log |
+| Memory Center / Company Knowledge | search + type / source / date filters, side drawer with the document, entities mentioned, add a note (adds, never overwrites) |
+| Knowledge Graph | most-connected entities first, search, type + relationship filters, zoom / fit / expand / focus / reset, legend, entity panel (connections, source docs, decisions, incidents) |
+| Customer Memory | Customer 360 profile built from memory (purchases, preferences, incidents, policies, timeline, next actions) |
+| Learning History | save feedback as observation / suggested change / approved knowledge, then compare the answer before and after |
+| Goals & Performance | goal records + goal questions; no progress numbers are shown because none are collected |
+| AI Agents | 4 working role views over the shared memory (only Operations acts: tickets), 2 planned modules marked as planned |
+| Development History | Entire checkpoints remembered by Cognee (parsed) + live `entire checkpoint list` + `why` questions |
+| Memory Persistence | stores a note, **restarts the server**, the new process recalls it on startup; PASSED is only shown after that really happened |
+| Demo Mode | 8 scenes, each button calls the real app |
+
+Audit and tickets are local files (`audit/audit.jsonl`, `tickets/`, both gitignored). Company isolation: every API call is scoped to the selected company
+(datasets `<tenant>_docs` / `<tenant>_checkpoints`; tickets and audit records carry the tenant). Build history is a software-level dataset stored under `demo`.
 
 ## What is real vs. not done
 **Run for real** (Anthropic LLM, local fastembed embeddings, fictional data), 2026-12-15:
@@ -90,6 +115,10 @@ Note: if you change the embedding model, delete `.cognee_system/` and `.data_sto
 
 **Memory types** shown by the sample data (header `Memory type:` in each file): procedural (SOP), episodic (incident, meeting),
 decision, relationship (customer), semantic and feedback (sales notes), goal (meeting). The type is only a label in the text today; there is no per-type logic.
+
+**Enterprise shell run for real** (2026-12-15, real browser, real LLM): Decision Center HOLD report for Malee / Somsri with a ticket; ALLOW for Malee / Malee; Ask answering from documents (build history clearly labelled) and saying the tour company's memory has nothing about Malee; Customer 360 for Malee; Learning before/after compare; knowledge graph focus on Malee; all 16 pages load with no console errors; the tour company shows 0 tickets and only its own memories; human actions are refused without a reviewer name, for another company's ticket, and for a path outside `tickets/`.
+Bugs found on the way: the cross-company ticket check ran after the ticket had been changed (now checked first). The first persistence test (a second process while the server was open) failed because of the database lock, so the test was rebuilt as a server restart; it then **passed** (process 42904 -> 62208, new session id, phrase recalled).
+Not run: Snyk (not installed), an automated test suite, a security review beyond the checks above, a real phone (only a narrow browser pane), dark mode (not built). Not supported: removing a single memory record, sending customer confirmations.
 
 **Not done:** real ticketing integration (tickets are local JSON), auth (the web page only listens on 127.0.0.1),
 automatic re-ingest of changed files (`forget` then `load`), automated tests, only a handful of sample documents,
