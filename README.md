@@ -25,7 +25,15 @@ order situation ──ask──► Cognee recall (chunks + graph context, scoped
 - **Cognee is the heart.** `brain.py` is the only place that touches memory. The agent's LLM sees
   *only* what Cognee recalled plus the situation; no company rule is written in code or prompt.
   Remove Cognee (or forget the dataset) and `ask` has nothing to decide from and stops.
-- **Tenant isolation** = one Cognee dataset per tenant (`<tenant>_docs`, `--tenant NAME`).
+- **Tenant isolation** = separate Cognee datasets per tenant (`--tenant NAME`).
+- **Dataset layout** (per tenant):
+  - `<tenant>_docs`: company memory (SOPs, incidents, customer, meeting, decision and sales notes). Used by `ask` and `recall`.
+  - `<tenant>_checkpoints`: build history, `data/checkpoint_<id>.md` (first line = Entire checkpoint ID). Used by `why`.
+  - `load` routes by file name (`checkpoint_*` goes to the checkpoints dataset); `forget` clears both.
+- **Why two datasets (experiment, run for real):** with the 4 checkpoint files loaded into the *same* dataset as the SOP/incident
+  docs, the order decisions stayed correct (HOLD / ALLOW) but the "Memory sources" of both order decisions listed four
+  `checkpoint_*.md` files, i.e. build history leaked into company-rule recall. With separate datasets the sources are clean again.
+- **Self-explaining app:** `why` recalls from the checkpoints dataset, answers only from that text and prints only the checkpoint IDs that were recalled.
 - **Persistence**: Cognee storage lives in `.cognee_system/` / `.data_storage/` (gitignored), so a new process reuses it.
 - Each file is remembered with a `Source: <filename>` header; recall reports which files supported the answer.
 
@@ -35,7 +43,15 @@ copy .env.example .env      # fill in your own LLM key (never commit .env)
 pip install -r requirements.txt   # cognee; the anthropic provider also needs the `anthropic` package
 python agent.py load
 python agent.py ask "Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?"
-python agent.py forget      # wipe the tenant's memory
+python agent.py recall "What did the weekly meeting on 1 Dec agree?"   # any company-memory question
+python agent.py why "Why did we pin Cognee storage inside the project?"  # how was this app built? (cites checkpoint IDs)
+python agent.py forget      # wipe the tenant's memory (both datasets)
+python agent.py relations "Malee"                       # Relationship Memory
+python agent.py feedback "Correction: ..."              # Feedback Memory (stored; later answers use it)
+python agent.py goals "December"                        # Goal Memory
+python agent.py load --tenant tours                     # second demo company: tour agency, loads data/tours/
+python agent.py ask "Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?" --tenant tours
+python web.py               # simple local web page: http://127.0.0.1:8000 (switch demo company at the top)
 ```
 Restart proof (forget, load, exit, then fresh processes answer from disk): `.\restart_proof.ps1`
 
@@ -46,10 +62,29 @@ Note: if you change the embedding model, delete `.cognee_system/` and `.data_sto
 
 ## What is real vs. not done
 **Run for real** (Anthropic LLM, local fastembed embeddings, fictional data), 2026-12-15:
-- `load` remembered `incident_001.md` and `sop_004.md` into dataset `demo_docs`.
-- Buyer Malee / card Somsri -> **HOLD**, sources incident_001.md + sop_004.md, ticket JSON written (title/description produced by the LLM from the recalled SOP).
-- Buyer Malee / card Malee -> **ALLOW**, same sources, no ticket.
-- Restart proof (`restart_proof.ps1`) **passed**: forget, load, process exits; two brand-new processes then answered HOLD (with ticket) and ALLOW from Cognee's on-disk storage alone.
+- Order flow (earlier run, 2 docs): Malee / Somsri -> **HOLD** with ticket; Malee / Malee -> **ALLOW**; restart proof **passed**.
+- Mixed-dataset experiment (see above): decisions unchanged, sources polluted -> separate `_checkpoints` dataset.
+- After the split, with 6 files: `restart_proof.ps1` **passed** (HOLD + ALLOW from fresh processes, sources only incident_001.md + sop_004.md).
+- After adding 4 more fictional docs (10 files): `forget`, `load`, then in fresh processes: `recall` answered a customer question and a meeting question from memory with sources;
+  `ask` still gave HOLD (Malee / Somsri; the customer note about an old gift-order exception did not change it) and ALLOW (Malee / Malee);
+  `why "Which checkpoint shows the restart_proof fix?"` -> `01M9XN0J5XN6Q14XMSC0ASH4S8`; `why "Why did we pin Cognee storage inside the project?"` -> `01M9XMVP64ZJY40MGRCBKY31WG`.
+- Web page (`web.py`): order check, recall, relationship, feedback and goal boxes were each clicked in a real browser against the loaded memory and answered
+  (the feedback note saved from the page was later recalled by `recall` and cited by `ask`). The tenant switch in the page was not clicked in the browser; the same tenants were tested through the CLI.
+- Second demo company `tours` (fictional tour agency "Sabai Journeys", 7 files in `data/tours/`, loaded with `--tenant tours`): passport name matching ticket -> **ALLOW**;
+  traveller "Nattaya" vs passport "Nattayaporn Wong" -> **HOLD** with ticket; `recall` of the 5 Dec meeting answered correctly; `relations "Nattaya"` returned connections.
+  **Tenant isolation checked:** asking `tours` about Malee and `demo` about Nattaya both answered "I do not know".
+- Scenario tests on `tours` (10 files incl. handover note, campaign results, launch history), fresh processes, `recall`:
+  a successor to the leaving ops lead got SOP #210 steps plus the handover tips (airline portal, "never copy a name from chat");
+  "sales have dropped" got an answer built from past campaign results (written itineraries beat discounts and paid ads) and the trust dip after Incident #101, and it said the memory has no figures on the current drop;
+  "launch a new tour" returned the recorded lesson from three past launches; "where did we make a ticketing mistake" returned Incident #101 and the rules that followed.
+  Not tested: a real CEO-change scenario, and per-person / per-department permissions (isolation is per tenant only).
+- `restart_proof.ps1` passed again after all code changes (HOLD + ALLOW from fresh processes).
+- Quality notes: `relations` and `goals` answers come from only a few sample documents, so they are short; the LLM's `goals` answer for `demo` included some extra inference beyond the notes, which was not checked line by line.
 
-**Not done:** real ticketing integration (tickets are local JSON), a UI, automatic re-ingest of changed files
-(`forget` then `load`), automated tests, auth beyond Cognee defaults, only two sample documents.
+**Memory types** shown by the sample data (header `Memory type:` in each file): procedural (SOP), episodic (incident, meeting),
+decision, relationship (customer), semantic and feedback (sales notes), goal (meeting). The type is only a label in the text today; there is no per-type logic.
+
+**Not done:** real ticketing integration (tickets are local JSON), auth (the web page only listens on 127.0.0.1),
+automatic re-ingest of changed files (`forget` then `load`), automated tests, only a handful of sample documents,
+the web page was only exercised on one machine, checkpoint excerpts are written by hand from `entire checkpoint explain` (not auto-generated), no separate Customer/Sales/Finance "brains":
+those are future dataset ideas, not built. The checkpoints dataset covers 4 of the project's checkpoints.
