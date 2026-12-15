@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+.cognee_system/
+.data_storage/
+cognee_storage/
+.cognee/
