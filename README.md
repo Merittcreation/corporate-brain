@@ -69,8 +69,8 @@ Note: if you change the embedding model, delete `.cognee_system/` and `.data_sto
   `ask` still gave HOLD (Malee / Somsri; the customer note about an old gift-order exception did not change it) and ALLOW (Malee / Malee);
   `why "Which checkpoint shows the restart_proof fix?"` -> `01M9XN0J5XN6Q14XMSC0ASH4S8`; `why "Why did we pin Cognee storage inside the project?"` -> `01M9XMVP64ZJY40MGRCBKY31WG`.
 - Web page (`web.py`): order check, recall, relationship, feedback and goal boxes were each clicked in a real browser against the loaded memory and answered
-  (the feedback note saved from the page was later recalled by `recall` and cited by `ask`). The tenant switch in the page was not clicked in the browser; the same tenants were tested through the CLI.
-- Second demo company `tours` (fictional tour agency "Sabai Journeys", 7 files in `data/tours/`, loaded with `--tenant tours`): passport name matching ticket -> **ALLOW**;
+  (the feedback note saved from the page was later recalled by `recall` and cited by `ask`). The demo-company switch was also tested in the browser: sample texts change, the Memory browser shows 10 items for the photo shop and 15 for the tour company, and Order check on `tours` returned HOLD for a passport-name mismatch.
+- Second demo company `tours` (fictional tour agency "Sabai Journeys", 15 files in `data/tours/`: SOP, incident, customers, employees, supplier, product sheets, campaign results, handover note, survey, meeting, decision, loaded with `--tenant tours`): passport name matching ticket -> **ALLOW**;
   traveller "Nattaya" vs passport "Nattayaporn Wong" -> **HOLD** with ticket; `recall` of the 5 Dec meeting answered correctly; `relations "Nattaya"` returned connections.
   **Tenant isolation checked:** asking `tours` about Malee and `demo` about Nattaya both answered "I do not know".
 - Scenario tests on `tours` (10 files incl. handover note, campaign results, launch history), fresh processes, `recall`:
@@ -79,6 +79,8 @@ Note: if you change the embedding model, delete `.cognee_system/` and `.data_sto
   "launch a new tour" returned the recorded lesson from three past launches; "where did we make a ticketing mistake" returned Incident #101 and the rules that followed.
   Not tested: a real CEO-change scenario, and per-person / per-department permissions (isolation is per tenant only).
 - `restart_proof.ps1` passed again after all code changes (HOLD + ALLOW from fresh processes).
+- **Memory browser** (top of the web page, `GET /api/memories?tenant=`): lists everything stored in Cognee for the selected company (read back from Cognee's dataset records, not from the `data/` folder), with memory type counts and the full text on click.
+- Bug found and fixed while testing: the first version of the tenant switch referenced a removed input and threw a JS error; the second consistency check also caught that two of my own sample docs disagreed on a group size (Cognee's answer pointed it out), which was corrected.
 - Quality notes: `relations` and `goals` answers come from only a few sample documents, so they are short; the LLM's `goals` answer for `demo` included some extra inference beyond the notes, which was not checked line by line.
 
 **Memory types** shown by the sample data (header `Memory type:` in each file): procedural (SOP), episodic (incident, meeting),

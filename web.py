@@ -30,8 +30,10 @@ pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
 </style></head><body>
 <h1>Corporate Brain</h1>
 <p class="sub">Company memory in Cognee. Fictional data only.
-Demo company: <select id="tenant" onchange="document.querySelectorAll('pre').forEach(p=>p.textContent='')">
+Demo company: <select id="tenant" onchange="setTenant()">
 <option value="demo">Prayer-card photo shop</option><option value="tours">Sabai Journeys (tour company)</option></select></p>
+<section><h2>Memory browser <small>(everything stored in Cognee for this company)</small></h2>
+<button onclick="loadMemories()">Refresh</button><div id="mem"></div></section>
 <section><h2>Order check</h2>
 <textarea id="q1" rows="3">Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?</textarea>
 <button onclick="go('ask','q1','o1')">Ask</button><pre id="o1"></pre></section>
@@ -48,6 +50,30 @@ Demo company: <select id="tenant" onchange="document.querySelectorAll('pre').for
 <textarea id="q6" rows="1">December</textarea>
 <button onclick="go('goals','q6','o6')">Show goals</button><pre id="o6"></pre></section>
 <script>
+const SAMPLES={
+ demo:{q1:'Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?',q3:'What does Malee prefer, and what happened in her earlier order?',q4:'Malee',q5:'Correction: customers who are told the reason for a hold prefer a message within one hour.',q6:'December'},
+ tours:{q1:'Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?',q3:'I am replacing Ploy. What should I know about group bookings and suppliers?',q4:'Nattaya',q5:'Correction: send the final itinerary 7 days before departure, not 3.',q6:'Q1 2027'}};
+async function loadMemories(){
+  const m=document.getElementById('mem'); m.textContent='Loading...';
+  try{
+    const r=await fetch('/api/memories?tenant='+document.getElementById('tenant').value);
+    const d=await r.json(); if(d.error){m.textContent='Error: '+d.error;return;}
+    m.innerHTML='';
+    const counts={}; d.items.forEach(i=>{i.memory_type.split('/').forEach(t=>{t=t.trim();counts[t]=(counts[t]||0)+1;});});
+    const s=document.createElement('p'); s.textContent=d.items.length+' items. By type: '+(Object.entries(counts).map(([k,v])=>k+' '+v).join(', ')||'none (run load)'); m.appendChild(s);
+    d.items.forEach(i=>{
+      const det=document.createElement('details'); const sm=document.createElement('summary');
+      sm.textContent=i.source+'  |  '+i.memory_type+'  |  '+(i.title||'')+'  ['+i.dataset+']'; det.appendChild(sm);
+      const pre=document.createElement('pre'); pre.textContent=i.text; det.appendChild(pre); m.appendChild(det);});
+  }catch(e){m.textContent='Error: '+e;}
+}
+function setTenant(){
+  loadMemories();
+  const t=document.getElementById('tenant').value;
+  for(const k in SAMPLES[t]) document.getElementById(k).value=SAMPLES[t][k];
+  document.querySelectorAll('section pre[id]').forEach(p=>p.textContent='');
+}
+window.addEventListener('load',loadMemories);
 async function go(kind,qid,oid){
   const o=document.getElementById(oid); o.textContent='Thinking... (can take 30-60 s)';
   try{
@@ -106,6 +132,19 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
+        if self.path.startswith("/api/memories"):
+            from urllib.parse import parse_qs, urlparse
+
+            tenant = parse_qs(urlparse(self.path).query).get("tenant", ["demo"])[0]
+            try:
+                if tenant not in TENANTS:
+                    raise ValueError("unknown demo company")
+                import brain
+
+                out = {"items": LOOP.run_until_complete(brain.list_memories(tenant))}
+            except Exception as e:
+                out = {"error": f"{type(e).__name__}: {e}"}
+            return self._send(200, json.dumps(out, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
         if self.path == "/":
             self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
         else:

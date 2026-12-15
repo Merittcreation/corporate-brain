@@ -127,3 +127,41 @@ async def add_note(tenant: str, text: str, mtype: str) -> str:
     body = f"Source: {name}\n\nMemory type: {mtype.capitalize()} Memory\n\n{text.strip()}\n"
     await cognee.remember(body, dataset_name=dataset_name(tenant))
     return name
+
+
+async def list_memories(tenant: str) -> list[dict]:
+    """Everything stored in the tenant's Cognee datasets (docs + checkpoints), read back from Cognee.
+
+    Returns one dict per remembered item: dataset, source, title, memory_type, chars, text.
+    """
+    from urllib.parse import unquote, urlparse
+
+    out = []
+    datasets = {d.name: d for d in await cognee.datasets.list_datasets()}
+    for kind in ("docs", "checkpoints"):
+        ds = datasets.get(dataset_name(tenant, kind))
+        if ds is None:
+            continue
+        for item in await cognee.datasets.list_data(ds.id):
+            path = unquote(urlparse(item.raw_data_location).path).lstrip("/")
+            try:
+                text = Path(path).read_text(encoding="utf-8")
+            except OSError:
+                continue
+            src = SOURCE_RE.search(text)
+            title = next((l[2:].strip() for l in text.splitlines() if l.startswith("# ")), "")
+            if not title:
+                m = re.search(r"Topic:\s*(.+)", text)
+                title = m.group(1).strip() if m else ""
+            mt = re.search(r"Memory type:\s*(.+)", text)
+            out.append(
+                {
+                    "dataset": ds.name,
+                    "source": src.group(1) if src else item.name,
+                    "title": title,
+                    "memory_type": mt.group(1).strip() if mt else ("Build history" if kind == "checkpoints" else "Untyped"),
+                    "chars": len(text),
+                    "text": text,
+                }
+            )
+    return sorted(out, key=lambda m: (m["dataset"], m["source"]))
