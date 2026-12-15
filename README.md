@@ -85,6 +85,12 @@ Every number and answer comes from Cognee, the audit log or the ticket files; me
 Audit and tickets are local files (`audit/audit.jsonl`, `tickets/`, both gitignored). Company isolation: every API call is scoped to the selected company
 (datasets `<tenant>_docs` / `<tenant>_checkpoints`; tickets and audit records carry the tenant). Build history is a software-level dataset stored under `demo`.
 
+## Companies, folders and roles
+- **Add a company:** the "＋" button (or Companies & folders page) creates `company_files/<company>/` on this computer and registers the company. Its memory is its own pair of Cognee datasets.
+- **Drop folder:** put `.md` / `.txt` files in that folder and press **Sync new files**. Only new files are read (no duplicates); edited files are reported as `changed` and need **Rebuild** (forgets that company's memory, including notes saved in the app, then reloads the folder). PDF/Word are skipped. Built-in demos keep reading `data/` and `data/tours/`.
+  Run for real: a bakery folder with a `.md`, a `.txt` and a `.pdf` -> 2 added, 1 skipped, a second sync added nothing, questions were answered from the files, and the photo-shop company answered "nothing about him".
+- **Roles (simulation, not security):** `Acting as` (top bar) picks a person; each role (admin / manager / staff / viewer, editable in Settings) lists the pages it may open plus `approve` and `manage`. The server enforces the chosen role on every API call (tested: viewer cannot open Settings or ask for decisions, staff cannot approve or add companies). There is **no login**: anyone who opens the page can pick any person, and roles are shared by all companies.
+
 ## What is real vs. not done
 **Run for real** (Anthropic LLM, local fastembed embeddings, fictional data), 2026-12-15:
 - Order flow (earlier run, 2 docs): Malee / Somsri -> **HOLD** with ticket; Malee / Malee -> **ALLOW**; restart proof **passed**.

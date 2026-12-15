@@ -89,24 +89,28 @@ svg#gsvg{width:100%;height:560px;background:#fff;border:1px solid var(--border);
 <header id="top">
 <button id="burger" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="logo"><div class="mark"><svg class="i" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg></div><span>Corporate Brain</span></div>
-<div class="co" title="Each company's memory is kept in its own datasets"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg><select id="tenant" onchange="setTenant()" aria-label="Company"><option value="demo">Prayer-card photo shop</option><option value="tours">Sabai Journeys (tour company)</option></select></div>
+<div class="co" title="Each company's memory is kept in its own datasets"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg><select id="tenant" onchange="setTenant()" aria-label="Company"><option value="demo">Prayer-card photo shop</option></select><button class="iconbtn" style="padding:2px 6px" title="Add a company" onclick="location.hash='#companies'">＋</button></div>
 <div class="gsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="gs" placeholder="Search company memory…" onkeydown="if(event.key==='Enter')globalSearch()"></div>
 <div class="sp"></div>
 <span class="pill stat" id="status"><i class="dot"></i>Checking…</span>
 <button class="iconbtn" onclick="location.hash='#action'" title="Open review tickets"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="bell" style="display:none">0</span></button>
-<div class="avatar" title="Demo user (local, no login)">DU</div>
+<label class="pill" title="Role simulation for the demo: there is no login"><span class="muted">Acting as</span><select id="user" onchange="setUser()" style="border:0;background:none;font:inherit;font-weight:600"></select></label>
 </header>
 <nav id="side"></nav>
 <main id="main">
 <section class="view" id="v-dashboard"></section><section class="view" id="v-ask"></section><section class="view" id="v-agents"></section><section class="view" id="v-decision"></section>
 <section class="view" id="v-action"></section><section class="view" id="v-memory"></section><section class="view" id="v-graph"></section><section class="view" id="v-customer"></section>
 <section class="view" id="v-learning"></section><section class="view" id="v-goals"></section><section class="view" id="v-knowledge"></section><section class="view" id="v-dev"></section>
-<section class="view" id="v-persistence"></section><section class="view" id="v-demo"></section><section class="view" id="v-integrations"></section><section class="view" id="v-settings"></section>
+<section class="view" id="v-persistence"></section><section class="view" id="v-demo"></section><section class="view" id="v-companies"></section><section class="view" id="v-integrations"></section><section class="view" id="v-settings"></section>
 </main>
 <div id="scrim" onclick="closeDrawer()"></div><aside id="drawer" aria-label="Memory record"></aside>
 <script>
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
+let ACC=null,USER=localStorage.getItem('cb_user')||'';
+const role=()=>{const u=ACC&&ACC.users.find(x=>x.name===USER);return u?u.role:'viewer';};
+const perms=()=>new Set(ACC?(ACC.roles[role()]||[]):[]);
+const hdr=()=>({'X-Role':role(),'X-User':USER});
 const T=()=>$('tenant').value;
 const COMPANY=()=>$('tenant').selectedOptions[0].textContent;
 function h(tag,a,...kids){const e=document.createElement(tag);
@@ -126,6 +130,7 @@ const ICONS={dashboard:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect wid
  dev:'<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
  persistence:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
  demo:'<polygon points="6 3 20 12 6 21 6 3"/>',
+ companies:'<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>',
  integrations:'<path d="M12 22v-5M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
  settings:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>'};
 const icon=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=ICONS[n]||'';return s;};
@@ -133,11 +138,11 @@ const NAV=[['OVERVIEW',[['dashboard','Dashboard'],['ask','Ask Corporate Brain']]
  ['INTELLIGENCE',[['agents','AI Agents'],['decision','Decision Center'],['action','Action Center']]],
  ['MEMORY',[['memory','Memory Center'],['graph','Knowledge Graph'],['customer','Customer Memory'],['learning','Learning History']]],
  ['BUSINESS',[['goals','Goals & Performance'],['knowledge','Company Knowledge']]],
- ['SYSTEM',[['dev','Development History'],['persistence','Memory Persistence'],['demo','Demo Mode'],['integrations','Integrations'],['settings','Settings']]]];
+ ['SYSTEM',[['dev','Development History'],['persistence','Memory Persistence'],['demo','Demo Mode'],['companies','Companies & folders'],['integrations','Integrations'],['settings','Settings']]]];
 const TITLES={};NAV.forEach(g=>g[1].forEach(x=>TITLES[x[0]]=x[1]));
-function buildNav(){const n=$('side');n.innerHTML='';NAV.forEach(([g,items])=>{n.appendChild(h('div',{class:'grp',text:g}));items.forEach(([k,l])=>{n.appendChild(h('a',{href:'#'+k,'data-v':k},icon(k),l));});});}
-const api=async(kind,body)=>{const r=await fetch('/api/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({tenant:T()},body))});const d=await r.json();if(d.error)throw new Error(d.error);return d;};
-const getj=async(p)=>{const r=await fetch('/api/'+p+(p.includes('?')?'&':'?')+'tenant='+T());const d=await r.json();if(d.error)throw new Error(d.error);return d;};
+function buildNav(){const n=$('side');n.innerHTML='';const P=perms();NAV.forEach(([g,items])=>{const ok=items.filter(([k])=>P.has(k));if(!ok.length)return;n.appendChild(h('div',{class:'grp',text:g}));ok.forEach(([k,l])=>{n.appendChild(h('a',{href:'#'+k,'data-v':k},icon(k),l));});});}
+const api=async(kind,body)=>{const r=await fetch('/api/'+kind,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr()),body:JSON.stringify(Object.assign({tenant:T()},body))});const d=await r.json();if(d.error)throw new Error(d.error);return d;};
+const getj=async(p)=>{const r=await fetch('/api/'+p+(p.includes('?')?'&':'?')+'tenant='+T(),{headers:hdr()});const d=await r.json();if(d.error)throw new Error(d.error);return d;};
 const netErr=e=>String(e).includes('fetch')?'Cannot reach the local server. Is web.py still running? Start it again with: python web.py':String(e.message||e);
 const busy=(el,msg)=>{el.innerHTML='';el.appendChild(h('div',{class:'muted'},h('span',{class:'spin'}),msg||'Working… this can take 30-60 seconds (Cognee recall + LLM)'));el.appendChild(h('div',{class:'sk'}));el.appendChild(h('div',{class:'sk',style:'width:70%'}));};
 const fail=(el,e)=>{el.innerHTML='';el.appendChild(h('div',{class:'err',text:netErr(e)}));};
@@ -176,18 +181,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
 /* ---------- router ---------- */
 let CURV='',FILT={},PENDINGQ='',CHAT=[],LASTD=null;
 const RENDER={};
-function route(){const v=(location.hash||'#dashboard').slice(1).split('?')[0];show(TITLES[v]?v:'dashboard');}
-function show(v){CURV=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+function route(){let v=(location.hash||'#dashboard').slice(1).split('?')[0];if(!TITLES[v])v='dashboard';show(v);}
+function show(v){CURV=v;
+  if(!perms().has(v)){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));const el=$('v-'+v);el.classList.add('on');el.innerHTML='';el.append(h('h1',{text:'Access denied'}),h('div',{class:'note',text:'Your role ('+role()+') cannot open '+TITLES[v]+'. Ask an admin to change your role in Settings, or switch the "Acting as" person at the top.'}));document.querySelectorAll('#side a').forEach(a=>a.classList.remove('on'));return;}
+document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('side').classList.remove('open');window.scrollTo(0,0);
   document.title=TITLES[v]+' · Corporate Brain';(RENDER[v]||(()=>{}))();}
 window.addEventListener('hashchange',route);
+function setUser(){USER=$('user').value;localStorage.setItem('cb_user',USER);buildNav();MEM=null;G=null;DASH=null;refreshBell();route();}
+function fillCompanies(keep){const sel=$('tenant');const cur=keep||sel.value||'demo';sel.innerHTML='';Object.entries(ACC.companies).forEach(([k,v])=>sel.appendChild(h('option',{value:k,text:v})));sel.value=ACC.companies[cur]?cur:'demo';}
+function fillUsers(){const sel=$('user');sel.innerHTML='';ACC.users.forEach(u=>sel.appendChild(h('option',{value:u.name,text:u.name+' · '+u.role})));if(!ACC.users.find(u=>u.name===USER))USER=(ACC.users.find(u=>u.role==='admin')||ACC.users[0]).name;sel.value=USER;}
+async function loadAccess(){const r=await fetch('/api/access?tenant=demo');ACC=await r.json();fillUsers();fillCompanies();}
 function setTenant(){MEM=null;G=null;DASH=null;CUST={};FILT={};CHAT=[];closeDrawer();GS.sel=null;GS.focus=false;GS.q='';refreshBell();route();}
 function globalSearch(){FILT={q:$('gs').value.trim()};if(CURV==='memory')RENDER.memory();else location.hash='#memory';}
 const SAMPLE={demo:{order:'Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?',orders:['Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?','Order A-2002: buyer is Malee, prayer card reads Malee. Send the photo?'],customers:['Malee'],
   fb:'Customers who are told the reason for a hold prefer a message within one hour.',fbq:'How quickly should we message a customer whose delivery is on hold?',ex:'What does Malee prefer, and what happened in her earlier order?'},
  tours:{order:'Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?',orders:['Booking B-3002: traveller name is Nattaya, passport scan reads Nattayaporn Wong. Issue the flight ticket?','Booking B-3001: traveller name is Nattaya Wong, passport scan reads Nattaya Wong. Issue the flight ticket?'],customers:['Nattaya'],
   fb:'Send the final itinerary 7 days before departure, not 3.',fbq:'When should we send the final itinerary?',ex:'I am replacing Ploy. What should I know about group bookings and suppliers?'}};
-const S=()=>SAMPLE[T()];
+const S=()=>SAMPLE[T()]||{order:'Order A-1: buyer is X, the document reads Y. Should we proceed?',orders:['Order A-1: buyer is X, the document reads Y. Should we proceed?'],customers:[''],fb:'Write a correction or lesson here.',fbq:'What should we do in this situation?',ex:'What do we know about our most important customers?'};
 const PROMPTS=['What should I focus on today?','What mistakes should we avoid repeating?','What decisions are waiting for approval?','What did the company learn recently?','What are our current business goals?','Why did we make this decision?'];
 async function refreshStatus(){const s=$('status');try{const d=await (await fetch('/api/status?tenant=demo')).json();s.innerHTML='';s.append(h('i',{class:'dot ok'}),'Online · session '+d.session_id);}catch(e){s.innerHTML='';s.append(h('i',{class:'dot bad'}),'Server offline');}}
 async function refreshBell(){try{const t=(await getj('tickets')).items.filter(x=>x.status==='open'||x.status==='needs_human_review').length;$('bell').style.display=t?'block':'none';$('bell').textContent=t;}catch(e){}}
@@ -280,7 +291,7 @@ function renderReport(out,r){
 }
 function renderActions(box,r){
   box.innerHTML='';box.appendChild(h('h3',{text:'Actions'}));
-  const rv=h('input',{class:'field',placeholder:'Reviewer name (required for approvals)',maxlength:60,style:'margin-bottom:10px'});
+  const rv=h('input',{class:'field',placeholder:'Reviewer name (required for approvals)',value:USER,maxlength:60,style:'margin-bottom:10px'});
   if(r.ticket){
     box.appendChild(h('div',{class:'info',text:'Review ticket created: '+r.ticket}));box.appendChild(h('div',{style:'height:10px'}));box.appendChild(rv);
     const act=(a,label,cls,ask)=>h('button',{class:'btn sm '+cls,onclick:async()=>{if(ask&&!confirm(ask))return;try{const d=await api('action',{action:a,file:r.ticket,reviewer:rv.value});box.appendChild(h('div',{class:'info mt',text:'Recorded: '+d.resolution+' (ticket status: '+d.status+'). See Action Center and the audit log.'}));refreshBell();}catch(e){box.appendChild(h('div',{class:'err mt',text:netErr(e)}));}}},label);
@@ -302,7 +313,7 @@ RENDER.action=async function(){
     box.appendChild(h('div',{class:'grid g4'},[['pending','Pending · human approval needed'],['completed','Completed (approved)'],['rejected','Rejected'],['failed','Failed']].map(([k,l])=>h('div',{class:'card kpi',onclick:()=>{ACTF=k;RENDER.action();}},h('div',{class:'n',text:grp[k].length}),h('div',{class:'l',text:l})))));
     box.appendChild(h('h2',{class:'mt',text:{pending:'Pending',completed:'Completed',rejected:'Rejected',failed:'Failed'}[ACTF]+' ('+grp[ACTF].length+')'}));
     if(!grp[ACTF].length)box.appendChild(h('div',{class:'empty',text:ACTF==='failed'?'No failed actions have been recorded.':'Nothing here.'}));
-    grp[ACTF].forEach(tk=>{const rv=h('input',{class:'field',placeholder:'Reviewer name',maxlength:60,style:'max-width:220px'});
+    grp[ACTF].forEach(tk=>{const rv=h('input',{class:'field',placeholder:'Reviewer name',value:USER,maxlength:60,style:'max-width:220px'});
       const act=(ac,l,cls)=>h('button',{class:'btn sm '+cls,onclick:async()=>{if(!confirm(l+'? Recorded in the audit log under your name.'))return;try{await api('action',{action:ac,file:tk.file,reviewer:rv.value});RENDER.action();refreshBell();}catch(e){alert(netErr(e));}}},l);
       box.appendChild(h('div',{class:'card mt'},h('div',{class:'row between'},h('b',{text:tk.title}),h('span',{class:'st '+tk.status,text:tk.status.replace(/_/g,' ')})),
         h('div',{class:'muted small',text:'Created '+tk.created_utc+' · Responsible: '+(tk.responsible||'human reviewer')}),h('p',{text:tk.reason}),
@@ -500,6 +511,7 @@ const AG=[
  {k:'sales',n:'Sales Agent',s:'working',p:'Explains why customers buy or hesitate, objections and campaign results.',c:['Objection handling notes','Campaign result recall'],m:['Semantic','Feedback','Relationship'],perm:'Read-only on company memory.'},
  {k:'strategy',n:'Strategy Agent',s:'planned',p:'Would connect goals, results and risks into strategic options.',c:['Not built'],m:['Goal','Decision','Semantic'],perm:'Not defined yet.'},
  {k:'quality',n:'Quality Control Agent',s:'planned',p:'Would audit decisions and memory for contradictions.',c:['Not built'],m:['Mistake','Procedural'],perm:'Not defined yet.'}];
+const AQD={operations:'What procedures must we follow?',founder:'What are the main decisions and why?',customer:'Who are our customers and what do they prefer?',sales:'Why do customers buy or hesitate?'};
 const AQ={demo:{operations:'What must we check before sending a photo?',founder:'What did the founder decide after the incident and why?',customer:'What should we know about Malee?',sales:'Why do customers hesitate to buy?'},tours:{operations:'What must I check before issuing a ticket?',founder:'What are the founder\'s goals for Q1 2027?',customer:'What should we know about Nattaya?',sales:'Which campaigns worked and which did not?'}};
 RENDER.agents=function(){
   const v=$('v-agents');v.innerHTML='';v.append(h('h1',{text:'AI Agents'}),h('p',{class:'sub',text:'One shared memory layer; several roles on top of it.'}),
@@ -510,7 +522,7 @@ RENDER.agents=function(){
     a.s==='working'?h('div',{class:'row mt'},h('button',{class:'btn sm p',onclick:()=>tryAgent(a,out)},'Try it'),a.link?h('a',{class:'btn sm',href:a.link},'Open'):null):null))));
   v.appendChild(out);
 };
-function tryAgent(a,out){out.innerHTML='';const q=h('input',{class:'field',value:AQ[T()][a.k]});const res=h('div',{class:'mt'});out.appendChild(h('div',{class:'card'},h('h3',{text:a.n+' — ask'}),h('div',{class:'ask',style:'margin:0'},q,h('button',{class:'btn p',onclick:async()=>{busy(res);try{const r=await api('agent',{role:a.k,text:q.value});res.innerHTML='';res.append(h('div',{style:'white-space:pre-wrap',text:r.answer}),srcChips(r.sources));}catch(e){fail(res,e);}}},'Ask')),res));out.scrollIntoView({behavior:'smooth'});}
+function tryAgent(a,out){out.innerHTML='';const q=h('input',{class:'field',value:(AQ[T()]||AQD)[a.k]});const res=h('div',{class:'mt'});out.appendChild(h('div',{class:'card'},h('h3',{text:a.n+' — ask'}),h('div',{class:'ask',style:'margin:0'},q,h('button',{class:'btn p',onclick:async()=>{busy(res);try{const r=await api('agent',{role:a.k,text:q.value});res.innerHTML='';res.append(h('div',{style:'white-space:pre-wrap',text:r.answer}),srcChips(r.sources));}catch(e){fail(res,e);}}},'Ask')),res));out.scrollIntoView({behavior:'smooth'});}
 
 /* ---------- development history ---------- */
 const DQ=['Why was brain.py designed this way?','Why does the agent only decide from recalled memory?','Why is Cognee storage pinned inside the project?','Why does the restart proof check exit codes?','What important technical decisions were made?'];
@@ -547,7 +559,7 @@ async function persistenceTest(out){
   busy(out,'1) storing a note with a random phrase  2) restarting the server  3) recalling the phrase in the new process…  (about 1-2 minutes; the page may show Server offline briefly)');
   const r0=await api('persistence',{});const t0=Date.now();
   for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,3000));
-    try{const p=await (await fetch('/api/persistence?tenant=demo')).json();
+    try{const p=await (await fetch('/api/persistence?tenant=demo',{headers:hdr()})).json();
       if(p.session_id!==r0.old_session&&p.last_test&&p.last_test.stored_as===r0.stored_as){refreshStatus();return p.last_test;}}catch(e){/* server is restarting */}}
   throw new Error('The restarted server did not report a result in time. Check the console where web.py runs.');
 }
@@ -570,18 +582,47 @@ RENDER.demo=function(){
     v.appendChild(h('div',{class:'scene'},h('div',{class:'step'},h('div',{class:'no',text:i+1}),h('div',{style:'flex:1'},h('b',{text:'Scene '+(i+1)+' — '+t}),h('div',{class:'muted',text:d}),b?h('div',{class:'mt'},b):null,out))));});
 };
 
+/* ---------- companies & folders ---------- */
+RENDER.companies=async function(){
+  const v=$('v-companies');v.innerHTML='';v.append(h('h1',{text:'Companies & folders'}),h('p',{class:'sub',text:'Each company has its own folder on this computer. Put .md or .txt files in it, press Sync, and Corporate Brain remembers them in that company\'s own memory.'}));
+  const msg=h('div',{class:'mt'});const nm=h('input',{class:'field',placeholder:'New company name, e.g. Green Bakery',maxlength:60,style:'max-width:320px'});
+  v.appendChild(h('div',{class:'card'},h('h3',{text:'Add a company'}),h('div',{class:'row'},nm,h('button',{class:'btn p',onclick:async()=>{try{const c=await api('company',{name:nm.value});await loadAccess();fillCompanies(c.slug);msg.innerHTML='';msg.appendChild(h('div',{class:'info',text:'Created "'+c.name+'". Folder: '+c.folder+'  — put your files there, then press Sync below.'}));RENDER.companies();v.prepend(msg);}catch(e){msg.innerHTML='';msg.appendChild(h('div',{class:'err',text:netErr(e)}));}}},'＋ Add company')),msg,h('div',{class:'small muted mt',text:'Supported files: .md and .txt (save PDF or Word files as text first). Files named checkpoint_*.md go to the build-history memory. Memory is kept per company; nothing is shared.'})));
+  const box=h('div',{class:'mt'});v.appendChild(box);busy(box,'Reading folders and Cognee…');
+  try{const d=await getj('companies');box.innerHTML='';
+    d.items.forEach(c=>{const out=h('div',{class:'mt'});const cnt=s=>c.files.filter(f=>f.state===s).length;
+      const run=async(rebuild)=>{if(rebuild&&!confirm('Rebuild forgets ALL memory of '+c.name+' (including notes saved in the app) and loads the folder again. Continue?'))return;busy(out,'Reading files into Cognee… about 20-40 s per file');try{const r=await api('sync',{company:c.slug,rebuild});MEM=null;G=null;DASH=null;out.innerHTML='';out.appendChild(h('div',{class:'info',text:(r.rebuilt?'Rebuilt. ':'')+'Added '+r.added.length+' file(s)'+(r.added.length?': '+r.added.join(', '):'')+'. Unchanged: '+r.unchanged+'.'}));if(r.changed.length)out.appendChild(h('div',{class:'note mt',text:'Edited after loading (not re-read): '+r.changed.join(', ')+'. Use Rebuild to load the new text.'}));if(r.unsupported.length)out.appendChild(h('div',{class:'note mt',text:'Skipped (unsupported type): '+r.unsupported.join(', ')}));}catch(e){fail(out,e);}};
+      box.appendChild(h('div',{class:'card mt'},h('div',{class:'row between'},h('div',{},h('b',{text:c.name}),h('span',{class:'tag',text:c.slug}),c.builtin?h('span',{class:'tag',text:'built-in demo'}):null),h('div',{class:'row'},h('button',{class:'btn sm p',onclick:()=>run(false)},'Sync new files'),h('button',{class:'btn sm bad',onclick:()=>run(true)},'Rebuild'))),
+        h('div',{class:'small muted mt'},'Folder: ',h('code',{text:c.abs_folder})),
+        h('div',{class:'small mt',text:c.files.length+' file(s): '+cnt('synced')+' synced · '+cnt('new')+' new · '+cnt('changed')+' changed · '+cnt('unsupported')+' unsupported'}),
+        c.error?h('div',{class:'err mt',text:c.error}):null,
+        c.files.length?h('table',{class:'mt'},h('thead',{},h('tr',{},['File','State','Size'].map(x=>h('th',{text:x})))),h('tbody',{},c.files.map(f=>h('tr',{},h('td',{text:f.name}),h('td',{},h('span',{class:'st '+({synced:'ok',new:'warn',changed:'warn',unsupported:'bad'}[f.state]),text:f.state})),h('td',{text:f.kb+' KB'}))))):h('div',{class:'empty mt',text:'The folder is empty. Put .md or .txt files in it, then press Sync.'}),out));});
+  }catch(e){fail(box,e);}
+};
+
 /* ---------- integrations / settings ---------- */
 RENDER.integrations=function(){
   const v=$('v-integrations');v.innerHTML='';v.append(h('h1',{text:'Integrations'}),h('p',{class:'sub',text:'What the app is connected to today.'}));
   const rows=[['Cognee (memory)','Working','ok','Graph + vector memory stored inside the project folder.'],['Anthropic LLM','Working','ok','Writes answers from recalled text (API key kept in .env, never shown).'],['Entire (development history)','Working','ok','Every commit creates a checkpoint; shown in Development History.'],['Review tickets','Working','ok','Local JSON files in tickets/. Not a real ticketing system.'],['Email / chat intake','Not built','warn','Planned.'],['Customer messaging (confirmations)','Not built','warn','Planned: needed for a "Request confirmation" action.'],['Document sync (Drive, etc.)','Not built','warn','Documents are loaded from data/ with python agent.py load.']];
   v.appendChild(h('div',{class:'card',style:'padding:0'},h('table',{},h('thead',{},h('tr',{},['Integration','Status','Notes'].map(x=>h('th',{text:x})))),h('tbody',{},rows.map(r=>h('tr',{},h('td',{},h('b',{text:r[0]})),h('td',{},h('span',{class:'st '+r[2],text:r[1]})),h('td',{text:r[3]})))))));
 };
+function accessEditor(){
+  const roles=JSON.parse(JSON.stringify(ACC.roles)),users=JSON.parse(JSON.stringify(ACC.users));const keys=Object.keys(ACC.pages).concat(Object.keys(ACC.special));const label=k=>ACC.pages[k]||ACC.special[k];
+  const msg=h('div',{class:'mt'});const card=h('div',{class:'card mt'});
+  const draw=()=>{card.innerHTML='';card.append(h('h3',{text:'People and roles'}),h('div',{class:'note',text:'Role simulation, not security: there is no login, so anyone who opens this page can pick any person. The server does enforce the chosen role on every request. Admin always keeps every permission.'}));
+    card.appendChild(h('h3',{class:'mt',text:'Who can open what'}));
+    const rn=Object.keys(roles);card.appendChild(h('table',{},h('thead',{},h('tr',{},[h('th',{text:'Permission'})].concat(rn.map(r=>h('th',{text:r}))))),h('tbody',{},keys.map(k=>h('tr',{},[h('td',{text:label(k)})].concat(rn.map(r=>h('td',{},h('input',{type:'checkbox',checked:roles[r].includes(k)?'checked':null,disabled:r==='admin'?'disabled':null,onchange:e=>{roles[r]=roles[r].filter(x=>x!==k);if(e.target.checked)roles[r].push(k);}})))))))));
+    card.appendChild(h('h3',{class:'mt',text:'People'}));
+    card.appendChild(h('table',{},h('thead',{},h('tr',{},['Name','Role',''].map(x=>h('th',{text:x})))),h('tbody',{},users.map((u,i)=>h('tr',{},h('td',{},h('input',{class:'field',value:u.name,maxlength:40,oninput:e=>{u.name=e.target.value;}})),h('td',{},h('select',{class:'field',onchange:e=>{u.role=e.target.value;}},rn.map(r=>h('option',{value:r,selected:r===u.role?'selected':null,text:r})))),h('td',{},h('button',{class:'btn sm bad',onclick:()=>{users.splice(i,1);draw();}},'Remove')))))));
+    card.appendChild(h('div',{class:'row mt'},h('button',{class:'btn sm',onclick:()=>{users.push({name:'New person',role:'viewer'});draw();}},'＋ Add person'),h('button',{class:'btn p',onclick:async()=>{try{await api('access',{roles,users});await loadAccess();buildNav();msg.innerHTML='';msg.appendChild(h('div',{class:'info',text:'Saved.'}));}catch(e){msg.innerHTML='';msg.appendChild(h('div',{class:'err',text:netErr(e)}));}}},'Save roles and people')),msg);};
+  draw();return card;
+}
 RENDER.settings=async function(){
   const v=$('v-settings');v.innerHTML='';v.append(h('h1',{text:'Settings'}),h('p',{class:'sub',text:'Read-only overview.'}));
   try{const d=await getj('settings');v.appendChild(h('div',{class:'card'},h('dl',{class:'kv'},Object.entries(d).flatMap(([k,x])=>[h('dt',{text:k}),h('dd',{text:Array.isArray(x)?x.join(', '):String(x)})]))));}catch(e){fail(v,e);}
+  if(perms().has('manage'))v.appendChild(accessEditor());
   v.appendChild(h('div',{class:'card mt'},h('h3',{text:'Security status (what is and is not in place)'}),h('table',{},h('tbody',{},[['Company isolation','Each company has its own Cognee datasets; every request is scoped to the selected company. Checked earlier with questions that returned "I do not know" across companies.'],['Safe rendering','All stored text is shown as plain text, never as HTML.'],['Prompt injection','Prompts tell the AI to treat documents as data, not instructions. This reduces but does not remove the risk; it has not been red-teamed.'],['Input limits','Questions are limited to 2000 characters; requests to 20 KB.'],['Human approval','Approve / reject / human review need a reviewer name and are written to the audit log.'],['Login / permissions','Not implemented. The server only listens on this computer (127.0.0.1).'],['Automated tests & Snyk','No automated test suite and no Snyk scan have been run.']].map(r=>h('tr',{},h('td',{},h('b',{text:r[0]})),h('td',{text:r[1]})))))));
 };
 
 /* ---------- start ---------- */
-buildNav();refreshStatus();refreshBell();route();
+loadAccess().then(()=>{buildNav();refreshStatus();refreshBell();route();}).catch(e=>{document.body.innerHTML='<p style="padding:30px">Cannot reach the local server. Start it with: python web.py</p>';});
 </script></body></html>

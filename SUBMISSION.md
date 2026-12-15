@@ -30,5 +30,6 @@ CLI proof: `.\restart_proof.ps1 -Python .\.venv\Scripts\python.exe`
 (The "Demo Mode" page runs the same story, scene by scene.)
 
 ## Honest limits
+Roles are a demo simulation (no login; any visitor can pick any person). Adding company data = put .md/.txt files in `company_files/<company>/` and press Sync (no PDF/Word, edited files need Rebuild).
 No login/permissions (localhost only, isolation is per company dataset); tickets are local JSON files, not a real ticketing system; no Snyk scan, no automated test suite; "AI Agents" are role views over one shared memory (Strategy and Quality Control are planned, not built); prompt-injection defence is prompt-level only; Cognee entity names/types come from the LLM and can be duplicated; the persistence test and answers can take 30-90 s.
 See README "What is real vs. not done" for what was run and when.

@@ -21,9 +21,25 @@ from datetime import datetime, timezone
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+import access
 import agent
+import brain
 
-TENANTS = {"demo": "Prayer-card photo shop", "tours": "Sabai Journeys (tour company)"}
+
+class _Tenants:
+    """Live view of the registered companies (built-in demos + companies added from the page)."""
+
+    def __contains__(self, k):
+        return k in brain.companies()
+
+    def items(self):
+        return brain.companies().items()
+
+    def __iter__(self):
+        return iter(brain.companies())
+
+
+TENANTS = _Tenants()
 LOOP = asyncio.new_event_loop()  # one loop for every request, so Cognee's connections are reused
 
 UI_FILE = Path(__file__).parent / "web_ui.html"  # the page itself; read on every request so edits show on reload
@@ -102,6 +118,49 @@ def run_save_feedback(text: str, tenant: str, body: dict) -> dict:
     saved = LOOP.run_until_complete(brain.add_note(tenant, f"Status: {label}\n\n{text}", "feedback"))
     agent.audit("feedback_saved", tenant, source=saved, kind=kind, text=text[:200])
     return {"saved": saved, "kind": kind}
+
+
+def list_companies() -> dict:
+    out = []
+    for slug, name in brain.companies().items():
+        d = brain.tenant_data_dir(slug)
+        try:
+            rows = LOOP.run_until_complete(brain.sync_status(slug))
+        except Exception as e:
+            rows = []
+            err = f"{type(e).__name__}: {e}"
+        else:
+            err = ""
+        out.append({"slug": slug, "name": name, "folder": str(d.relative_to(brain.ROOT)), "abs_folder": str(d), "files": rows,
+                    "builtin": slug in brain.BUILTIN_COMPANIES, "error": err})
+    return {"items": out}
+
+
+def run_company(text: str, tenant: str, body: dict) -> dict:
+    c = brain.add_company(body.get("name", ""))
+    agent.audit("company_added", c["slug"], name=c["name"], by=body.get("_user", ""))
+    return c
+
+
+def run_sync(text: str, tenant: str, body: dict) -> dict:
+    target = body.get("company") or tenant
+    if target not in brain.companies():
+        raise ValueError("unknown company")
+    r = LOOP.run_until_complete(brain.sync(target, rebuild=bool(body.get("rebuild"))))
+    _GRAPH_CACHE.pop(target, None)
+    agent.audit("folder_sync", target, rebuild=bool(body.get("rebuild")), added=r["added"], by=body.get("_user", ""))
+    return r
+
+
+def get_access() -> dict:
+    d = access.load()
+    return {**d, "pages": access.PAGES, "special": access.SPECIAL, "companies": brain.companies()}
+
+
+def run_access(text: str, tenant: str, body: dict) -> dict:
+    d = access.save(body.get("roles", {}), body.get("users", []))
+    agent.audit("access_changed", tenant, by=body.get("_user", ""), users=len(d["users"]))
+    return d
 
 
 def run_remember(text: str, tenant: str, body: dict) -> dict:
@@ -268,6 +327,17 @@ def run_feedback(text: str, tenant: str) -> dict:
     return {"saved": LOOP.run_until_complete(brain.add_note(tenant, text, "feedback"))}
 
 
+ANY_PAGE = {"dashboard", "ask", "memory", "knowledge", "customer", "graph", "goals", "learning", "decision", "dev", "action"}
+GET_NEEDS = {"/api/memories": ANY_PAGE, "/api/graph": {"graph", "customer", "ask", "dashboard"}, "/api/dashboard": {"dashboard"},
+             "/api/tickets": {"action", "dashboard", "decision"}, "/api/audit": {"action", "decision", "dashboard"},
+             "/api/persistence": {"persistence", "dashboard"}, "/api/checkpoints": {"dev"}, "/api/settings": {"settings"},
+             "/api/companies": {"companies", "settings"}, "/api/access": "open", "/api/status": "open"}
+POST_NEEDS = {"/api/ask": {"decision"}, "/api/recall": {"ask", "learning"}, "/api/relations": {"customer", "graph"}, "/api/goals": {"goals"},
+              "/api/feedback": {"learning"}, "/api/why": {"dev"}, "/api/chat": {"ask"}, "/api/customer": {"customer"}, "/api/summary": {"dashboard"},
+              "/api/persistence": {"persistence"}, "/api/agent": {"agents"}, "/api/action": {"decision", "action"}, "/api/save_feedback": {"learning"},
+              "/api/remember": {"memory"}, "/api/company": {"manage"}, "/api/sync": {"manage"}, "/api/access": {"manage"}}
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: bytes, ctype: str) -> None:
         self.send_response(code)
@@ -285,6 +355,10 @@ class Handler(BaseHTTPRequestHandler):
 
         u = urlparse(self.path)
         tenant = parse_qs(u.query).get("tenant", ["demo"])[0]
+        role = self.headers.get("X-Role", "viewer")
+        need = GET_NEEDS.get(u.path, "open")
+        if u.path.startswith("/api/") and need != "open" and not access.can(role, need):
+            return self._json({"error": f"PermissionError: role '{role}' may not open this ({u.path})"})
         routes = {
             "/api/memories": lambda: {"items": LOOP.run_until_complete(__import__("brain").list_memories(tenant))},
             "/api/graph": lambda: LOOP.run_until_complete(__import__("brain").graph(tenant)),
@@ -295,6 +369,8 @@ class Handler(BaseHTTPRequestHandler):
             "/api/checkpoints": get_checkpoints,
             "/api/settings": settings_info,
             "/api/status": lambda: {"ok": True, "session_id": SESSION_ID},
+            "/api/companies": list_companies,
+            "/api/access": get_access,
         }
         if u.path in routes:
             try:
@@ -314,7 +390,8 @@ class Handler(BaseHTTPRequestHandler):
                     "/api/goals": run_goals, "/api/feedback": run_feedback, "/api/why": run_why,
                     "/api/chat": run_chat, "/api/customer": run_customer, "/api/summary": run_summary,
                     "/api/persistence": run_persistence}
-        extra = {"/api/agent": run_agent, "/api/action": run_action, "/api/save_feedback": run_save_feedback, "/api/remember": run_remember}
+        extra = {"/api/agent": run_agent, "/api/action": run_action, "/api/save_feedback": run_save_feedback, "/api/remember": run_remember,
+                 "/api/company": run_company, "/api/sync": run_sync, "/api/access": run_access}
         fn = handlers.get(self.path) or extra.get(self.path)
         if not fn:
             return self._send(404, b"not found", "text/plain")
@@ -326,13 +403,21 @@ class Handler(BaseHTTPRequestHandler):
             text, tenant = str(body.get("text", "")).strip(), body.get("tenant", "demo")
             if tenant not in TENANTS:
                 raise ValueError("unknown demo company")
+            role = self.headers.get("X-Role", "viewer")
+            body["_user"] = self.headers.get("X-User", "")[:40]
+            if not access.can(role, POST_NEEDS.get(self.path)):
+                raise PermissionError(f"role '{role}' may not do this ({self.path})")
+            if self.path == "/api/action" and body.get("action") in ("approve", "reject") and not access.can(role, {"approve"}):
+                raise PermissionError(f"role '{role}' may not approve or reject")
+            if self.path == "/api/action" and not body.get("reviewer"):
+                body["reviewer"] = body["_user"]
             if len(text) > MAX_TEXT:
                 raise ValueError(f"text too long (max {MAX_TEXT} characters)")
-            if not text and self.path not in ("/api/summary", "/api/persistence", "/api/action"):
+            if not text and self.path not in ("/api/summary", "/api/persistence", "/api/action", "/api/company", "/api/sync", "/api/access"):
                 raise ValueError("empty question")
             if fn is run_agent:
                 out = fn(text, tenant, body.get("role", ""))
-            elif fn in (run_action, run_save_feedback, run_remember):
+            elif fn in (run_action, run_save_feedback, run_remember, run_company, run_sync, run_access):
                 out = fn(text, tenant, body)
             else:
                 out = fn(text, tenant)
