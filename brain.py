@@ -3,7 +3,11 @@
 Everything the agent "knows" lives in Cognee (graph + vector store on disk).
 Nothing about company rules is kept in this file or in agent.py.
 
-Tenant isolation: every tenant gets its own Cognee dataset, "<tenant>_docs".
+Tenant isolation: every tenant gets its own Cognee datasets:
+  "<tenant>_docs"        company memory (SOPs, incidents)   -> used by `ask`
+  "<tenant>_checkpoints" build history (data/checkpoint_*)  -> used by `why`
+They are kept apart because mixing them leaked build history into order decisions
+(see README, experiment).
 """
 from __future__ import annotations
 
@@ -35,25 +39,28 @@ cognee.config.system_root_directory(str(ROOT / ".cognee_system"))
 cognee.config.data_root_directory(str(ROOT / ".data_storage"))
 
 SOURCE_RE = re.compile(r"Source:\s*([\w.\-]+\.\w+)")
+CHECKPOINT_ID_RE = re.compile(r"Checkpoint ID:\s*([0-9A-Z]{26})")
 
 
-def dataset_name(tenant: str) -> str:
-    """One dataset per tenant = tenant isolation."""
+def dataset_name(tenant: str, kind: str = "docs") -> str:
+    """One dataset per tenant and kind ("docs" or "checkpoints") = tenant isolation."""
     safe = re.sub(r"[^a-zA-Z0-9_]", "_", tenant)
-    return f"{safe}_docs"
+    return f"{safe}_{kind}"
 
 
 async def load(tenant: str, data_dir: Path = DATA_DIR) -> list[str]:
-    """Remember every file in data/ into the tenant's dataset. Returns the file names loaded."""
+    """Remember every file in data/. checkpoint_*.md go to the tenant's checkpoints dataset,
+    everything else to its docs dataset. Returns the file names loaded."""
     loaded = []
     for path in sorted(data_dir.glob("*.md")):
+        kind = "checkpoints" if path.name.startswith("checkpoint_") else "docs"
         text = f"Source: {path.name}\n\n{path.read_text(encoding='utf-8')}"
-        await cognee.remember(text, dataset_name=dataset_name(tenant))
+        await cognee.remember(text, dataset_name=dataset_name(tenant, kind))
         loaded.append(path.name)
     return loaded
 
 
-async def recall(tenant: str, question: str, dev_lexical: bool = False) -> dict:
+async def recall(tenant: str, question: str, dev_lexical: bool = False, kind: str = "docs") -> dict:
     """Ask Cognee for memory relevant to `question`, scoped to the tenant's dataset.
 
     Returns {"texts": [...], "sources": [...]}. `sources` are the `Source:` file names
@@ -62,7 +69,7 @@ async def recall(tenant: str, question: str, dev_lexical: bool = False) -> dict:
     dev_lexical=True is a DEV-ONLY plumbing mode (CHUNKS_LEXICAL: plain keyword search over
     stored chunks, no LLM). It is not how the app is meant to run.
     """
-    ds = [dataset_name(tenant)]
+    ds = [dataset_name(tenant, kind)]
     if dev_lexical:
         results = await cognee.recall(question, query_type=SearchType.CHUNKS_LEXICAL, datasets=ds)
     else:
@@ -73,7 +80,7 @@ async def recall(tenant: str, question: str, dev_lexical: bool = False) -> dict:
         results += await cognee.recall(
             question, query_type=SearchType.GRAPH_COMPLETION, datasets=ds, only_context=True
         )
-    texts, sources = [], []
+    texts, sources, checkpoint_ids = [], [], []
     for r in results:
         text = getattr(r, "text", None) or str(r)
         if getattr(r, "source", None) == "system" or not text.strip():
@@ -82,9 +89,19 @@ async def recall(tenant: str, question: str, dev_lexical: bool = False) -> dict:
         for name in SOURCE_RE.findall(text):
             if name not in sources:
                 sources.append(name)
-    return {"texts": texts, "sources": sources}
+        for cid in CHECKPOINT_ID_RE.findall(text):
+            if cid not in checkpoint_ids:
+                checkpoint_ids.append(cid)
+    return {"texts": texts, "sources": sources, "checkpoint_ids": checkpoint_ids}
 
 
 async def forget(tenant: str) -> dict:
-    """Delete the tenant's whole dataset (data, graph nodes, vectors)."""
-    return await cognee.forget(dataset=dataset_name(tenant))
+    """Delete the tenant's datasets (data, graph nodes, vectors). Returns the names forgotten."""
+    done = []
+    for kind in ("docs", "checkpoints"):
+        try:
+            await cognee.forget(dataset=dataset_name(tenant, kind))
+            done.append(dataset_name(tenant, kind))
+        except Exception as e:  # dataset may not exist yet
+            print(f"(skip {dataset_name(tenant, kind)}: {type(e).__name__})")
+    return done

@@ -2,6 +2,7 @@
 
   python agent.py load                      remember data/*.md in Cognee
   python agent.py ask "<order situation>"   recall from Cognee, then decide ALLOW / HOLD
+  python agent.py why "<question>"          how was the app built? answers from build-history checkpoints
   python agent.py forget                    delete the tenant's memory
 
 Add --tenant NAME (default "demo") to use another tenant's isolated dataset.
@@ -43,6 +44,33 @@ class Decision(BaseModel):
     ticket_description: str = ""
 
 
+WHY_PROMPT = (
+    "You explain how this app was built. Answer the question using ONLY the build-history "
+    "excerpts provided. If they do not answer it, say so. Do not use outside knowledge. "
+    "In checkpoint_ids list only IDs that appear in the excerpts and support your answer."
+)
+
+
+class WhyAnswer(BaseModel):
+    answer: str
+    checkpoint_ids: list[str] = []
+
+
+async def why(tenant: str, question: str) -> tuple[str, list[str]]:
+    memory = await brain.recall(tenant, question, kind="checkpoints")
+    if not memory["texts"]:
+        raise SystemExit("No build history recalled from Cognee. Run `python agent.py load` first.")
+    from cognee.infrastructure.llm.LLMGateway import LLMGateway
+
+    prompt = "BUILD HISTORY:\n" + "\n---\n".join(memory["texts"]) + f"\n\nQUESTION:\n{question}"
+    out = await LLMGateway.acreate_structured_output(
+        text_input=prompt, system_prompt=WHY_PROMPT, response_model=WhyAnswer
+    )
+    # Only IDs that were really recalled may be cited.
+    ids = [i for i in out.checkpoint_ids if i in memory["checkpoint_ids"]]
+    return out.answer, ids
+
+
 async def ask(tenant: str, situation: str) -> tuple[Decision, dict]:
     memory = await brain.recall(tenant, situation)
     if not memory["texts"]:
@@ -81,18 +109,25 @@ def write_ticket(decision: Decision, situation: str, sources: list[str]) -> str:
 
 async def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("command", choices=["load", "ask", "forget"])
-    p.add_argument("situation", nargs="?", help="order situation (for `ask`)")
+    p.add_argument("command", choices=["load", "ask", "why", "forget"])
+    p.add_argument("situation", nargs="?", help="order situation (for `ask`) or question (for `why`)")
     p.add_argument("--tenant", default="demo")
     p.add_argument("--dev-lexical", action="store_true", help="DEV ONLY: keyword recall, no LLM")
     a = p.parse_args()
 
     if a.command == "load":
         files = await brain.load(a.tenant)
-        print(f"Remembered {len(files)} file(s) into dataset '{brain.dataset_name(a.tenant)}': {', '.join(files)}")
+        print(f"Remembered {len(files)} file(s): {', '.join(files)}")
+        print(f"Datasets: '{brain.dataset_name(a.tenant)}' (docs), '{brain.dataset_name(a.tenant, 'checkpoints')}' (checkpoint_*.md)")
     elif a.command == "forget":
-        await brain.forget(a.tenant)
-        print(f"Forgot dataset '{brain.dataset_name(a.tenant)}'.")
+        done = await brain.forget(a.tenant)
+        print(f"Forgot dataset(s): {', '.join(done)}")
+    elif a.command == "why":
+        if not a.situation:
+            p.error("`why` needs a question")
+        answer, ids = await why(a.tenant, a.situation)
+        print(f"Answer: {answer}")
+        print("Checkpoint IDs:", ", ".join(ids) or "(none)")
     else:
         if not a.situation:
             p.error("`ask` needs the order situation text")
