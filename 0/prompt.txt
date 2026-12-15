@@ -1,0 +1,125 @@
+เปิดหน้าแอพมาดูหน่อย
+
+---
+
+ทำหน้าเว็บง่ายๆ ให้ด้วย
+
+---
+
+รันต่อได้เลย
+
+---
+
+เปิดหน้าเว็บให้ดูหน่อย
+
+---
+
+<task-notification>
+<task-id>b277zqo1f</task-id>
+<tool-use-id>toolu_01FZCRAYfFHZNdLbpmbmZ5M9</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\b277zqo1f.output</output-file>
+<status>completed</status>
+<summary>Background command "git checkout -q -b self-explaining &amp;&amp; PY=/c/Users/PREDATOR/cognee-prep/.venv/Scripts/python.exe &amp;&amp; S=/c/Users/PREDATOR/AppData/Local/Temp/claude/s/915938094023/scratchpad &amp;&amp; ($PY agent.py forget; $PY agent.py load; $PY agent.py ask "Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?"; $PY agent.py ask "Order A-2002: buyer is Malee, prayer card reads Malee. Send the photo?") 2&gt;&amp;1 | sed 's/\x1b\[[0-9;]*m//g' | grep -vE "^\s*$|\[(info|warning|debug)" &gt; $S/mixed.out; echo done &gt;&gt; $S/mixed.out" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+แอพทำไรได้บ้างนี้
+
+---
+
+ใช้ยังไง
+
+---
+
+<task-notification>
+<task-id>b7qs1vfuh</task-id>
+<tool-use-id>toolu_01VyfBUVBjEA4uvDM33JVcvS</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\b7qs1vfuh.output</output-file>
+<status>completed</status>
+<summary>Background command "taskkill //F //FI "IMAGENAME eq python.exe" &gt;/dev/null 2&gt;&amp;1; git add brain.py agent.py &amp;&amp; git commit -q -m "Separate build history from company memory: &lt;tenant&gt;_checkpoints dataset + agent.py why
+
+Tried: load the 4 checkpoint_*.md files into the SAME dataset (demo_docs) as the SOP/incident
+docs, then re-ran the two order asks.
+Learned (real run): decisions did NOT change (Malee/Somsri -&gt; HOLD, Malee/Malee -&gt; ALLOW), but
+the mixed memory polluted retrieval: 'Memory sources' fo
+
+... [1366 characters truncated] ...
+
+PY agent.py $a "$b"; else $PY agent.py $a; fi; done) &gt; $S/final.raw 2&gt;&amp;1; sed 's/\x1b\[[0-9;]*m//g' $S/final.raw | grep -E "^#####|^Answer|^Checkpoint IDs|^Decision|^Reason|^Memory sources|^Remembered|^Datasets|^Forgot|^Review|Error" &gt; $S/final.out; echo done &gt;&gt; $S/final.out" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+สิ่งที่ควรสามารถนำไปใช้ทำอะไรได้บ้าง
+ระบบ	ความสามารถ
+Founder Brain	จดจำวิสัยทัศน์ กลยุทธ์ หลักคิด และการตัดสินใจของผู้ก่อตั้ง
+Decision Memory	จดจำว่าบริษัทเคยตัดสินใจอะไร ทำไม และผลลัพธ์เป็นอย่างไร
+Mistake Memory	จดจำข้อผิดพลาด สาเหตุ และวิธีป้องกันไม่ให้เกิดซ้ำ
+Operations Brain	จดจำ SOP ขั้นตอนการทำงาน และวิธีแก้ปัญหาเฉพาะหน้า
+Customer Brain	จดจำประวัติ ความต้องการ ความชอบ และปัญหาของลูกค้าแต่ละคน
+Sales Brain	จดจำเทคนิคการขาย ข้อโต้แย้ง และสาเหตุที่ลูกค้าซื้อหรือไม่ซื้อ
+Marketing Brain	จดจำแคมเปญที่สำเร็จและล้มเหลว พร้อมเหตุผลและผลลัพธ์
+Financial Brain	จดจำประวัติรายได้ ต้นทุน การลงทุน และเหตุผลในการใช้งบประมาณ
+Employee Brain	จดจำทักษะ ประสบการณ์ หน้าที่ และความคืบหน้าของพนักงาน
+Training Brain	ถ่ายทอดความรู้จากพนักงานเก่าสู่พนักงานใหม่
+Project Brain	จดจำประวัติโปรเจกต์ ความคืบหน้า อุปสรรค และสิ่งที่เคยทดลอง
+Product Brain	จดจำเหตุผลในการสร้างหรือยกเลิกสินค้า และความคิดเห็นของลูกค้า
+Meeting Brain	จดจำสิ่งที่ประชุม สิ่งที่ตกลงกัน และผู้รับผิดชอบ
+Compliance Brain	จดจำนโยบาย ข้อกำหนด และข้อจำกัดในการดำเนินธุรกิจ
+Risk Brain	จดจำความเสี่ยงและแจ้งเตือนเมื่อพบรูปแบบปัญหาที่เคยเกิดขึ้น
+Strategy Brain	เชื่อมโยงเป้าหมาย กลยุทธ์ และผลลัพธ์เพื่อสนับสนุนการวางแผน
+Innovation Brain	จดจำไอเดีย การทดลอง สมมติฐาน และบทเรียนจากการทดลอง
+Multi-Agent Brain	ทำให้ AI Agent ทุกตัวในบริษัทใช้ความทรงจำร่วมกัน
+
+
+2. Corporate Brain ควรจดจำข้อมูล 7 ประเภท
+ประเภทความทรงจำ	สิ่งที่จดจำ
+Semantic Memory	ความรู้ ข้อเท็จจริง และข้อมูลธุรกิจ
+Episodic Memory	เหตุการณ์ที่เคยเกิดขึ้น
+Procedural Memory	วิธีและขั้นตอนการทำงาน
+Decision Memory	การตัดสินใจและเหตุผลเบื้องหลัง
+Relationship Memory	ความสัมพันธ์ระหว่างลูกค้า พนักงาน สินค้า และเหตุการณ์
+Feedback Memory	คำแก้ไข ผลลัพธ์ และความคิดเห็น
+Goal Memory	เป้าหมาย วิสัยทัศน์ และความตั้งใจขององค์กร
+
+---
+
+ทำเพิ่มให้ครบ
+
+---
+
+<task-notification>
+<task-id>bd2u74s5a</task-id>
+<tool-use-id>toolu_01Yb56sAYGtchD97dpYoTLTw</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\bd2u74s5a.output</output-file>
+<status>completed</status>
+<summary>Background command "Set-Location D:\corporate-brain; .\restart_proof.ps1 *&gt; C:\Users\PREDATOR\AppData\Local\Temp\claude\s\915938094023\scratchpad\proof.out; "EXIT=$LASTEXITCODE" | Add-Content C:\Users\PREDATOR\AppData\Local\Temp\claude\s\915938094023\scratchpad\proof.out" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+เปิดหน้าเว็บให้ดูหน่อย
+
+---
+
+ทดสอบกดทั้งสามกล่องเลย
+
+---
+
+<task-notification>
+<task-id>bzi2h9ton</task-id>
+<tool-use-id>toolu_01WhXvnA49LMB3wARvtZEesp</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\bzi2h9ton.output</output-file>
+<status>completed</status>
+<summary>Background command "cp /c/Users/PREDATOR/AppData/Local/Temp/claude/s/915938094023/scratchpad/newdata/*.md data/ &amp;&amp; python - &lt;&lt;'E'
+a=open('agent.py',encoding='utf-8').read()
+a=a.replace('''  python agent.py why "&lt;question&gt;"''','''  python agent.py recall "&lt;question&gt;"       any question about company memory (customers, meetings, decisions...)
+  python agent.py why "&lt;question&gt;"''')
+a=a.replace('choices=["load", "ask", "why", "forget"]','choices=["load", "ask", "recall", "why", "forget"]')
+a=a.repla
+
+... [3284 characters truncated] ...
+
+gent.py $a "$b"; else $PY agent.py $a; fi; done) &gt; $S/final2.raw 2&gt;&amp;1; sed 's/\x1b\[[0-9;]*m//g' $S/final2.raw | grep -E "^#####|^Answer|^Checkpoint IDs|^Decision|^Reason|^Memory sources|^Remembered|^Datasets|^Forgot|^Review|Error" &gt; $S/final2.out; echo done &gt;&gt; $S/final2.out" completed (exit code 0)</summary>
+</task-notification>
