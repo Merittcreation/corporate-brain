@@ -25,7 +25,7 @@ h1{margin-bottom:.2rem}.sub{color:#666;margin-top:0}
 section{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1.2rem 0}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem}
 button{margin-top:.5rem;padding:.5rem 1rem;font:inherit;cursor:pointer}
-table{border-collapse:collapse;width:100%;margin:.4rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#f0f0f0}table.kv th{width:9rem}h3{margin:.6rem 0 .2rem}h4{margin:.8rem 0 .2rem}pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
+table{table-layout:auto;border-collapse:collapse;width:100%;margin:.4rem 0}th,td{word-break:break-word;font-size:.9rem;border:1px solid #ddd;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#f0f0f0}table.kv th{width:9rem}h3{margin:.6rem 0 .2rem}h4{margin:.8rem 0 .2rem}pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
 .HOLD{color:#b00020;font-weight:700}.ALLOW{color:#0a7d2c;font-weight:700}
 </style></head><body>
 <h1>Corporate Brain</h1>
@@ -125,16 +125,23 @@ function showInfo(n){
 }
 async function loadMemories(){
   const m=document.getElementById('mem'); m.textContent='Loading...';
+  const el=(tag,txt,parent)=>{const e=document.createElement(tag); if(txt!==undefined)e.textContent=txt; if(parent)parent.appendChild(e); return e;};
   try{
     const r=await fetch('/api/memories?tenant='+document.getElementById('tenant').value);
     const d=await r.json(); if(d.error){m.textContent='Error: '+d.error;return;}
     m.innerHTML='';
+    el('h3',d.items.length+' items stored',m);
     const counts={}; d.items.forEach(i=>{i.memory_type.split('/').forEach(t=>{t=t.trim();counts[t]=(counts[t]||0)+1;});});
-    const s=document.createElement('p'); s.textContent=d.items.length+' items. By type: '+(Object.entries(counts).map(([k,v])=>k+' '+v).join(', ')||'none (run load)'); m.appendChild(s);
+    const ct=el('table',undefined,m); ct.className='kv'; const hr=el('tr',undefined,ct); el('th','Memory type',hr); el('th','Items',hr);
+    Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{const r=el('tr',undefined,ct); el('td',k,r); el('td',v,r);});
+    el('h3','All items (click a row to read it)',m);
+    const t=el('table',undefined,m); t.className='items'; const h=el('tr',undefined,t);
+    ['File','Memory type','Title'].forEach(x=>el('th',x,h));
     d.items.forEach(i=>{
-      const det=document.createElement('details'); const sm=document.createElement('summary');
-      sm.textContent=i.source+'  |  '+i.memory_type+'  |  '+(i.title||'')+'  ['+i.dataset+']'; det.appendChild(sm);
-      const pre=document.createElement('pre'); pre.textContent=i.text; det.appendChild(pre); m.appendChild(det);});
+      const r=el('tr',undefined,t); r.style.cursor='pointer';
+      el('td',i.source+' ['+i.dataset+']',r); el('td',i.memory_type,r); el('td',i.title,r);
+      const tr=el('tr',undefined,t); tr.style.display='none'; const td=el('td',undefined,tr); td.colSpan=3; el('pre',i.text,td);
+      r.onclick=()=>{tr.style.display=tr.style.display==='none'?'table-row':'none';};});
   }catch(e){m.textContent='Error: '+e;}
 }
 function setTenant(){
