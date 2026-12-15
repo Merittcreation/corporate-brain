@@ -5,3 +5,4 @@ __pycache__/
 .data_storage/
 cognee_storage/
 .cognee/
+tickets/
