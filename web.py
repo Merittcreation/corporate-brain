@@ -25,7 +25,7 @@ h1{margin-bottom:.2rem}.sub{color:#666;margin-top:0}
 section{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1.2rem 0}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:.5rem}
 button{margin-top:.5rem;padding:.5rem 1rem;font:inherit;cursor:pointer}
-pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
+table{border-collapse:collapse;width:100%;margin:.4rem 0}th,td{border:1px solid #ddd;padding:.3rem .5rem;text-align:left;vertical-align:top}th{background:#f0f0f0}table.kv th{width:9rem}h3{margin:.6rem 0 .2rem}h4{margin:.8rem 0 .2rem}pre{white-space:pre-wrap;background:#f6f6f6;padding:.7rem;border-radius:6px}
 .HOLD{color:#b00020;font-weight:700}.ALLOW{color:#0a7d2c;font-weight:700}
 </style></head><body>
 <h1>Corporate Brain</h1>
@@ -107,11 +107,21 @@ function drawGraph(){
     const t=document.createElementNS(NS,'title'); t.textContent=n.name+' ('+n.category+')'; g.appendChild(t); svg.appendChild(g);});
 }
 function showInfo(n){
-  const box=document.getElementById('ginfo'); box.innerHTML=''; const names={}; G.nodes.forEach(x=>names[x.id]=x.name);
-  const h=document.createElement('b'); h.textContent=n.name+'  ['+n.category+', '+n.dataset+']'; box.appendChild(h);
-  const p=document.createElement('p'); p.textContent=n.description||'(no description)'; box.appendChild(p);
-  const ul=document.createElement('ul'); G.edges.forEach(e=>{ if(e.source===n.id||e.target===n.id){const li=document.createElement('li');
-    li.textContent=e.source===n.id?e.label+' -> '+names[e.target]:names[e.source]+' -> '+e.label; ul.appendChild(li);}}); box.appendChild(ul);
+  const box=document.getElementById('ginfo'); box.innerHTML=''; const by={}; G.nodes.forEach(x=>by[x.id]=x);
+  const el=(tag,txt,parent)=>{const e=document.createElement(tag); if(txt!==undefined)e.textContent=txt; if(parent)parent.appendChild(e); return e;};
+  el('h3',n.name,box);
+  const meta=el('table',undefined,box); meta.className='kv';
+  [['Type',n.category],['Dataset',n.dataset],['Connections',n.deg],['Description',n.description||'(none)']].forEach(([k,v])=>{const r=el('tr',undefined,meta); el('th',k,r); el('td',v,r);});
+  const out=G.edges.filter(e=>e.source===n.id), inc=G.edges.filter(e=>e.target===n.id);
+  const block=(title,rows,srcKey,arrow)=>{
+    el('h4',title+' ('+rows.length+')',box); if(!rows.length){el('p','none',box);return;}
+    const t=el('table',undefined,box); t.className='rel'; const hr=el('tr',undefined,t);
+    ['Relationship','Entity','Type'].forEach(h=>el('th',h,hr));
+    rows.slice().sort((a,b)=>a.label.localeCompare(b.label)).forEach(e=>{const o=by[e[srcKey]]; const r=el('tr',undefined,t);
+      el('td',arrow+' '+e.label,r); el('td',o.name,r); el('td',o.category,r);});
+  };
+  block('This entity does something to others (outgoing)',out,'target','->');
+  block('Others do something to this entity (incoming)',inc,'source','<-');
 }
 async function loadMemories(){
   const m=document.getElementById('mem'); m.textContent='Loading...';
