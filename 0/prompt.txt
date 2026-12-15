@@ -1,0 +1,623 @@
+<pasted_content id="aaab">
+CORPORATE BRAIN
+Your company's second brain.
+
+├── Overview
+├── Ask Corporate Brain
+├── AI Agents
+│   ├── Founder Agent
+│   ├── Operations Agent
+│   ├── Sales Agent
+│   └── Customer Agent
+├── Memory Center
+│   ├── All Memories
+│   ├── Knowledge Graph
+│   ├── Decision Memory
+│   ├── Mistake Memory
+│   ├── Customer Memory
+│   └── Company SOP
+├── Action Center
+├── Goals & Performance
+├── Learning History
+├── Development History
+├── Integrations
+└── Settings
+</pasted_content id="aaab">
+
+---
+
+<pasted_content id="aaab">
+ROLE
+Act as a Senior Product Designer, UX Architect, Full-Stack Engineer, and Enterprise AI SaaS specialist.
+Redesign and enhance the existing Corporate Brain application into a polished, production-inspired enterprise AI platform.
+Do not simply improve the visual styling. Improve the information architecture, user experience, business value communication, and demonstration of agentic intelligence.
+1. PRODUCT VISION
+Product Name: Corporate Brain
+Tagline: The company that never forgets.
+Positioning: Organizational Memory Infrastructure for AI Agents.
+Mission: Turn organizational experience into collective intelligence.
+Corporate Brain is not a chatbot or a traditional knowledge management system. It is a persistent organizational memory that connects company knowledge, decisions, mistakes, customer relationships, goals, feedback, and business operations.
+The product must demonstrate the complete intelligence lifecycle:
+Remember → Understand → Reason → Decide → Act → Learn
+2. IMPORTANT DEVELOPMENT CONSTRAINTS
+Before making changes:
+
+* Inspect the existing repository, architecture, dependencies, frontend, backend, and APIs.
+* Identify all existing working features.
+* Preserve the current Cognee integration and persistent memory.
+* Preserve Entire integration, development history, and checkpoints.
+* Verify that Entire tracking is enabled before modifying code.
+* Do not replace working backend logic unnecessarily.
+* Do not reset or delete existing memory.
+* Do not hard-code AI decisions, memory responses, or knowledge graph results.
+* Retrieve actual information from Cognee at runtime.
+* Preserve company-level data isolation.
+* Use fictional data only for the public hackathon demonstration.
+* Do not expose API keys, credentials, or sensitive information.
+* Commit changes incrementally using meaningful commit messages.
+* Maintain backwards compatibility with existing functionality where possible.
+
+Prioritize a reliable working application over introducing unnecessary dependencies.
+3. DESIGN DIRECTION
+Create a premium enterprise AI SaaS interface inspired by the design quality of Linear, Notion, Vercel, and modern enterprise intelligence platforms.
+Visual characteristics:
+
+* Clean
+* Minimal
+* Intelligent
+* Professional
+* Enterprise-ready
+* Spacious
+* Consistent
+* Modern
+* Easy to understand for non-technical business owners
+
+Avoid:
+
+* Plain HTML styling
+* Excessive tables
+* Long single-page layouts
+* Oversized headings
+* Unnecessary gradients
+* Excessive animations
+* Visual clutter
+* Unexplained technical terminology
+* Generic chatbot appearance
+
+4. DESIGN SYSTEM
+Use the following design tokens:
+
+* Primary: #4F46E5
+* Primary Hover: #4338CA
+* Sidebar: #0F172A
+* Page Background: #F8FAFC
+* Card Background: #FFFFFF
+* Main Text: #0F172A
+* Secondary Text: #64748B
+* Border: #E2E8F0
+* Success: #10B981
+* Warning: #F59E0B
+* Danger: #EF4444
+* Information: #3B82F6
+* Font: Inter
+* Border Radius: 12–16px
+* Icons: Lucide Icons
+
+Use a consistent spacing system, subtle shadows, semantic status colors, accessible contrast, responsive layouts, loading states, and clear visual hierarchy.
+Support desktop, tablet, and mobile layouts.
+Implement dark mode only if it does not compromise the core demonstration.
+5. APPLICATION LAYOUT
+Replace the existing long single-page interface with an organized application shell.
+LEFT SIDEBAR:
+OVERVIEW
+
+* Dashboard
+* Ask Corporate Brain
+
+INTELLIGENCE
+
+* AI Agents
+* Decision Center
+* Action Center
+
+MEMORY
+
+* Memory Center
+* Knowledge Graph
+* Customer Memory
+* Learning History
+
+BUSINESS
+
+* Goals & Performance
+* Company Knowledge
+
+SYSTEM
+
+* Development History
+* Integrations
+* Settings
+
+TOP NAVIGATION:
+
+* Corporate Brain logo
+* Company selector
+* Global search
+* System status
+* Notifications
+* User profile
+
+Clearly identify the currently selected company.
+Switching companies must not expose another company's data.
+6. OVERVIEW DASHBOARD
+Create an executive dashboard that immediately communicates business value.
+Header:
+Welcome to Corporate Brain
+Your organization's knowledge, decisions, and experiences — connected.
+Include a prominent AI input:
+“Ask anything about your company…”
+Suggested prompts:
+
+* What should I focus on today?
+* What mistakes should we avoid repeating?
+* What decisions are waiting for approval?
+* What did the company learn recently?
+* What are our current business goals?
+* Why did we make this decision?
+
+KPI cards:
+
+* Total Memories
+* Knowledge Connections
+* Recorded Decisions
+* Open Review Tickets
+* Recent Learning
+* Prevented Incidents
+
+Use real values from existing data where available.
+Never fabricate business metrics. If a metric is unavailable, display “Not measured yet” or clearly label it as demonstration data.
+Dashboard sections:
+
+1. AI Executive Summary
+2. Recent Decisions
+3. Risks and Exceptions
+4. Pending Actions
+5. Recently Learned Knowledge
+6. Company Goals
+7. Memory Distribution
+8. Recent Activity
+
+Provide contextual navigation from each card to its detailed page.
+7. UNIFIED AI CHAT
+Create a central conversational interface called “Ask Corporate Brain”.
+Users should not need to understand different memory categories before asking questions.
+Automatically identify relevant memory types and retrieve appropriate company knowledge.
+Support questions about:
+
+* Customers
+* Company procedures
+* Previous incidents
+* Management decisions
+* Sales
+* Operations
+* Business goals
+* Feedback
+* Development history
+
+Each answer should display:
+
+* AI response
+* Relevant memory sources
+* Related entities
+* Applicable procedures
+* Previous decisions
+* Suggested next actions
+* Missing or insufficient information
+
+Make memory sources clickable.
+Do not display arbitrary confidence percentages unless they are supported by an actual evaluation mechanism.
+When company memory is insufficient, explicitly state that information is missing instead of inventing an answer.
+8. MEMORY CENTER
+Create a searchable memory management interface.
+Support these memory categories:
+
+* Semantic Memory
+* Episodic Memory
+* Procedural Memory
+* Decision Memory
+* Relationship Memory
+* Feedback Memory
+* Goal Memory
+* Mistake Memory
+* Build History
+
+Include:
+
+* Search bar
+* Memory type filters
+* Source filters
+* Date filters
+* Memory counts
+* Document preview
+* Related entities
+* Source information
+* Creation and update timestamps when available
+
+Allow users to view individual memory records in a side drawer or dedicated detail page.
+Where supported, allow authorized users to add, update, correct, or remove memory.
+Explain memory categories using simple business-friendly descriptions.
+9. KNOWLEDGE GRAPH
+Redesign the existing relationship dashboard into an interactive knowledge explorer.
+Do not show a visually overwhelming graph by default.
+Provide:
+
+* Search for entities
+* Filter by entity type
+* Filter by relationship type
+* Zoom in and out
+* Fit to screen
+* Expand selected connections
+* Reset graph
+* Focus mode
+* Entity detail panel
+* Graph legend
+
+Use consistent semantic colors for entity types:
+
+* Customers
+* Employees
+* Products
+* Events
+* Procedures
+* Decisions
+* Goals
+* Incidents
+* Feedback
+* Development checkpoints
+
+When an entity is selected, show:
+
+* Entity name
+* Description
+* Entity type
+* Connected entities
+* Relationship descriptions
+* Related source documents
+* Associated decisions
+* Relevant incidents
+
+Provide a focused graph view showing only the selected entity and its relevant relationships.
+Use actual graph data generated by Cognee.
+Do not create fake nodes or relationships merely for visual appearance.
+10. CUSTOMER MEMORY — CUSTOMER 360
+Transform the existing relationship memory table into a Customer 360 intelligence profile.
+For each customer, display:
+
+* Customer overview
+* Purchase history
+* Preferences
+* Communication preferences
+* Previous incidents
+* Relevant policies
+* Customer relationships
+* Interaction timeline
+* Suggested next actions
+
+Use the existing fictional customer Malee as the primary demonstration.
+Show how Corporate Brain understands that:
+
+* Malee has ordered multiple times.
+* She values fast replies more than discounts.
+* She prefers delivery through the order system.
+* She does not want to be contacted through personal chat.
+* Her previous order involved a different recipient name.
+* A documented SOP exception was applied after written confirmation.
+
+Use only information supported by the stored memory.
+Make the relationship between customer history, business policy, and current decisions visible.
+11. DECISION CENTER
+This is the most important feature for the hackathon demonstration.
+Transform the current Order Check into a professional AI Decision Intelligence interface.
+Input example:
+“Order A-2001: buyer is Malee, prayer card reads Somsri. Send the photo?”
+Display a structured decision report containing:
+DECISION STATUS
+
+* ALLOW — Approved
+* HOLD — Action blocked
+* REVIEW — Human review required
+
+DECISION DETAILS
+
+* Order ID
+* Customer
+* Detected issue
+* Applicable company policy
+* Previous similar incidents
+* Customer history
+* Relevant policy exceptions
+* Missing information
+* Recommended next step
+
+WHY THIS DECISION?
+Provide a concise explanation grounded in actual recalled company memory.
+MEMORY SOURCES
+Show relevant source cards such as:
+
+* Company SOP #004
+* Incident Report #001
+* Customer Profile: Malee
+* Decision Records
+
+ACTION BUTTONS
+
+* Create Review Ticket
+* Request Confirmation
+* Approve
+* Reject
+* Request Human Review
+
+Only show actions that the application can genuinely perform.
+Require appropriate human approval for sensitive or irreversible actions.
+Record decisions, approvals, overrides, and resulting actions in an auditable history.
+A critical goal is to demonstrate that the decision depends on persistent company memory, not hard-coded business logic.
+12. ACTION CENTER
+Create an interface that demonstrates Corporate Brain can do more than answer questions.
+Display:
+
+* Pending actions
+* Review tickets
+* Completed actions
+* Rejected actions
+* Failed actions
+* Human approvals required
+
+Each action should include:
+
+* Action description
+* Reason
+* Supporting memory
+* Responsible party
+* Status
+* Creation timestamp
+* Resolution
+
+If the existing application supports creating review tickets, preserve and expose that functionality clearly.
+Use real persistent records.
+Do not simulate completed actions when no action was actually performed.
+13. LEARNING CENTER
+Redesign Feedback Memory into a continuous learning interface.
+Display the lifecycle:
+Original knowledge → New feedback → Updated memory → Improved future decision
+Allow users to submit corrections or new business knowledge.
+Example feedback:
+“Customers who are told the reason for a hold prefer a message within one hour.”
+After saving feedback:
+
+* Display whether the memory was successfully stored.
+* Show the source of the new information.
+* Identify related policies and entities when supported.
+* Allow the user to test whether a subsequent response reflects the new information.
+* Show the difference between the previous and updated responses.
+
+Preserve historical records where appropriate.
+Do not silently overwrite approved company policies with unverified feedback.
+Clearly distinguish approved policies from observations and suggested changes.
+14. GOALS & PERFORMANCE
+Transform Goal Memory into a business goals dashboard.
+Display:
+
+* Company objectives
+* Goal descriptions
+* Target dates
+* Responsible owners
+* Related decisions
+* Supporting knowledge
+* Progress indicators when actual data exists
+
+Allow users to ask:
+
+* What are our goals this month?
+* Which decisions support these goals?
+* What obstacles have been recorded?
+* What should management prioritize?
+
+Do not fabricate progress or KPI values.
+15. AI AGENTS
+Introduce an AI Agent directory as the long-term product architecture.
+Suggested agents:
+
+* Founder Agent
+* Operations Agent
+* Customer Intelligence Agent
+* Sales Agent
+* Strategy Agent
+* Quality Control Agent
+
+Each agent card should display:
+
+* Purpose
+* Available capabilities
+* Relevant memory types
+* Permission scope
+* Current status
+
+Clearly distinguish working agents from planned modules.
+Do not pretend that multiple independent agents exist if the current system only implements a single agent.
+The shared memory layer must remain the central architecture.
+16. DEVELOPMENT HISTORY — ENTIRE
+Create a dedicated development history page.
+Display existing Entire checkpoints and build history.
+Include:
+
+* Checkpoint ID
+* Development decision
+* Original problem
+* Approaches considered
+* What changed
+* Relevant files
+* Decision rationale
+* Timestamp
+* Source reference
+
+Allow users to ask questions such as:
+
+* Why was brain.py designed this way?
+* Why does the agent only decide from recalled memory?
+* Why is Cognee storage pinned inside the project?
+* Why does the restart proof check exit codes?
+* What important technical decisions were made?
+
+Use actual recorded development history.
+Do not invent checkpoint IDs, transcripts, or implementation decisions.
+Demonstrate that Corporate Brain can explain how it was built using its own development memory.
+17. PERSISTENT MEMORY DEMONSTRATION
+Create a dedicated demonstration flow proving that memory survives a fresh start.
+The demonstration should show:
+
+1. Store information or feedback in Cognee.
+2. Confirm successful persistence.
+3. Start a new conversation or restart the application.
+4. Ask a question requiring previously stored knowledge.
+5. Retrieve the relevant memory at runtime.
+6. Show the resulting answer or action.
+7. Display its supporting memory sources.
+
+Where possible, provide a demonstration status panel with:
+
+* Memory storage status
+* Runtime recall status
+* Session identifier
+* Last successful memory retrieval
+* Restart test result
+
+Only display successful verification after an actual test has passed.
+18. HACKATHON DEMO MODE
+Create a guided Demo Mode accessible from the main dashboard.
+The demonstration should tell a clear business story:
+SCENE 1 — THE PROBLEM
+Companies forget previous mistakes, lose employee knowledge, and repeatedly ask founders the same questions.
+SCENE 2 — COMPANY MEMORY
+Show existing company knowledge stored in Cognee.
+SCENE 3 — CONNECTED INTELLIGENCE
+Show how the customer's history connects with company policies and previous incidents.
+SCENE 4 — AI DECISION
+Evaluate the fictional order involving Malee and Somsri.
+SCENE 5 — ACTION
+Create a review ticket or perform another supported action.
+SCENE 6 — LEARNING
+Store new feedback and demonstrate its effect on a subsequent answer.
+SCENE 7 — PERSISTENCE
+Start a fresh session and prove the system remembers.
+SCENE 8 — DEVELOPMENT MEMORY
+Show a real Entire checkpoint and explain a technical decision.
+The demonstration must use real application functionality, not scripted fake results.
+19. SECURITY AND RELIABILITY
+Implement or verify:
+
+* Input validation
+* Error handling
+* Loading states
+* Empty states
+* Company-level data isolation
+* Safe rendering of stored documents
+* Protection against prompt injection from uploaded content
+* Secure handling of API keys
+* Human approval for sensitive actions
+* Audit records for business decisions
+* Protection against unauthorized memory access
+
+Treat retrieved documents as data, not executable instructions.
+Run available tests and Snyk security scans where configured.
+Do not claim the application is secure unless the relevant checks have actually been performed.
+20. IMPLEMENTATION PRIORITIES
+Because this is a time-sensitive hackathon project, implement improvements in the following order.
+P0 — Mandatory:
+
+1. Preserve and verify existing functionality.
+2. Create a professional application shell and sidebar.
+3. Build the Overview Dashboard.
+4. Improve the Decision Center.
+5. Make memory sources visible.
+6. Demonstrate a real agent action.
+7. Verify persistent memory after restart.
+8. Preserve and show Entire development history.
+
+P1 — High value:
+
+1. Unified AI Chat
+2. Interactive Knowledge Graph
+3. Customer 360
+4. Learning Center
+5. Action Center
+
+P2 — Optional:
+
+1. AI Agent Directory
+2. Goals & Performance
+3. Advanced analytics
+4. Additional integrations
+5. Dark mode
+
+If time is limited, complete P0 before starting additional features.
+21. ACCEPTANCE CRITERIA
+The redesigned application must:
+
+* Look like a professional enterprise AI SaaS product.
+* Be understandable to a non-technical business owner.
+* Preserve existing working functionality.
+* Retrieve real company memory from Cognee.
+* Clearly explain decisions using memory sources.
+* Demonstrate a persistent and meaningful agent action.
+* Show that feedback influences subsequent responses.
+* Demonstrate memory across a fresh start.
+* Display authentic Entire development history.
+* Avoid fabricated metrics, features, or AI responses.
+* Handle errors gracefully.
+* Maintain separation between companies.
+
+22. EXECUTION INSTRUCTIONS
+Start by inspecting the existing codebase.
+Then:
+
+1. Identify the current frontend and backend architecture.
+2. Verify Entire tracking.
+3. Identify existing working endpoints and features.
+4. Produce a concise implementation plan.
+5. Implement P0 changes immediately.
+6. Test each modified feature.
+7. Create meaningful Git commits and Entire checkpoints.
+8. Continue with P1 features if feasible.
+9. Run final regression tests.
+10. Provide a summary of completed changes, remaining issues, test results, and demo instructions.
+
+Do not stop after presenting a design proposal.
+Modify the actual application.
+Do not rewrite the entire system unless technically necessary.
+The final product should communicate one central idea:
+Corporate Brain does not merely store what a company knows. It remembers what the company has experienced and uses that knowledge to make better decisions and take meaningful action.
+</pasted_content id="aaab">
+
+---
+
+<task-notification>
+<task-id>blc8w1o7b</task-id>
+<tool-use-id>toolu_01QAuwrmZcvVZvY1as8XMncc</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\blc8w1o7b.output</output-file>
+<status>completed</status>
+<summary>Monitor "wait for API test script to finish" stream ended</summary>
+<event>finished</event>
+If this event is something the user would act on now, send a PushNotification. Routine or benign output doesn't need one.
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bykambzyl</task-id>
+<tool-use-id>toolu_013CwjSvPSriMh4EBPAQ5UAs</tool-use-id>
+<output-file>C:\Users\PREDATOR\AppData\Local\Temp\claude\6c689297288040bb\9ca6f180-2289-4016-b7b8-e41584c59265\tasks\bykambzyl.output</output-file>
+<status>completed</status>
+<summary>Monitor "wait for API tests" stream ended</summary>
+<event>finished</event>
+If this event is something the user would act on now, send a PushNotification. Routine or benign output doesn't need one.
+</task-notification>
